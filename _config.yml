@@ -37,4 +37,4 @@ defaults:
   - scope:
       path: ""
     values:
-      image: "/assets/media/og-card.webp"
+      image: "/assets/media/og-card.jpg"
