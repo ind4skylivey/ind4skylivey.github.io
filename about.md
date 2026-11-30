@@ -123,6 +123,12 @@ permalink: /about/
     </div>
 
     <div class="timeline-item">
+      <span class="timeline-date">2026</span>
+      <h4 class="timeline-title">Joined Bitflow</h4>
+      <p class="timeline-desc">Joined Bitflow, a software company with over a decade of building custom software, real-time apps, SaaS platforms and mobile apps for businesses. Worked on the Laravel/PHP side, focused on application security: hardening authorization and input validation, triaging dependency and supply-chain findings, and adding quality gates to CI.</p>
+    </div>
+
+    <div class="timeline-item">
       <span class="timeline-date">ACTIVE FRONTS</span>
       <h4 class="timeline-title">Current Research</h4>
       <p class="timeline-desc">AI-driven vulnerability detection, hardware-level security bypasses, and next-gen offensive tooling.</p>
