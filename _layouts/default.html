@@ -13,6 +13,7 @@
       <div class="boot-line">Initializing Livey CyberDeck...</div>
       <div class="boot-line">Loading intelligence modules...</div>
       <div class="boot-line">Open Intelligence status: ONLINE</div>
+      <button type="button" class="boot-skip">Skip intro</button>
     </div>
     <header class="site-header">
       <div class="container nav">
@@ -71,32 +72,49 @@
       </div>
     </div>
 
+    {%- if page.mermaid or content contains 'class="mermaid"' %}
     <script type="module">
       import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs';
       mermaid.initialize({ startOnLoad: true, theme: 'dark' });
     </script>
-    <script src="/assets/js/main.js?v=2"></script>
+    {%- endif %}
+    <script src="/assets/js/main.js?v=3"></script>
     <script>
-      // Boot sequence fade out
-      window.addEventListener("load", function () {
+      const prefersReducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      // Intro screen: first visit only, and always skippable
+      (function () {
         const boot = document.getElementById("boot-sequence");
-        if (boot) {
-          setTimeout(() => {
-            boot.classList.add("boot-hide");
-          }, 1800);
-          setTimeout(() => {
-            boot.remove();
-          }, 3200);
+        if (!boot) return;
+        if (document.documentElement.classList.contains("no-boot")) {
+          boot.remove();
+          return;
         }
-      });
+        try {
+          localStorage.setItem("livey-intro-seen", "1");
+        } catch (e) {}
+        let done = false;
+        const dismiss = () => {
+          if (done) return;
+          done = true;
+          boot.classList.add("boot-hide");
+          document.removeEventListener("keydown", dismiss);
+          setTimeout(() => boot.remove(), 700);
+        };
+        boot.addEventListener("click", dismiss);
+        document.addEventListener("keydown", dismiss);
+        setTimeout(dismiss, 1800);
+      })();
 
       // Neon pathways (pointer-reactive glow)
-      document.addEventListener("mousemove", function (e) {
-        const x = e.clientX / window.innerWidth;
-        const y = e.clientY / window.innerHeight;
-        document.documentElement.style.setProperty("--pointer-x", x.toString());
-        document.documentElement.style.setProperty("--pointer-y", y.toString());
-      });
+      if (!prefersReducedMotion) {
+        document.addEventListener("mousemove", function (e) {
+          const x = e.clientX / window.innerWidth;
+          const y = e.clientY / window.innerHeight;
+          document.documentElement.style.setProperty("--pointer-x", x.toString());
+          document.documentElement.style.setProperty("--pointer-y", y.toString());
+        });
+      }
 
       // Intelligence Briefing toggle on blog
       document.addEventListener("DOMContentLoaded", function () {

@@ -3,11 +3,11 @@ layout: default
 title: "The Singularity of SecOps: Local AI as a Force Multiplier"
 date: 2025-11-15 09:00:00 +0000
 categories: [AI, Security, Automation, Research]
-image: /assets/media/ai-security-hero.png
+image: /assets/media/ai-security-hero.jpg
 ---
 
 <div class="reveal">
-  <img src="/assets/media/ai-security-hero.png" alt="AI Security Visualization" style="width: 100%; border-radius: 12px; border: 1px solid var(--border); box-shadow: 0 0 30px rgba(0, 242, 195, 0.15); margin-bottom: 32px;">
+  <img src="/assets/media/ai-security-hero.webp" width="1024" height="1024" alt="AI Security Visualization" style="width: 100%; border-radius: 12px; border: 1px solid var(--border); box-shadow: 0 0 30px rgba(0, 242, 195, 0.15); margin-bottom: 32px;">
 </div>
 
 # The Singularity of SecOps

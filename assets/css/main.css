@@ -1509,3 +1509,56 @@ code {
   color: #ff0055;
 }
 
+/* --- INTRO SCREEN + REDUCED MOTION --- */
+.no-boot .boot-sequence {
+  display: none;
+}
+.boot-sequence {
+  cursor: pointer;
+}
+.boot-skip {
+  margin-top: 28px;
+  padding: 6px 14px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.boot-skip:hover,
+.boot-skip:focus-visible {
+  color: var(--accent-2);
+  border-color: var(--accent-2);
+  outline: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .boot-sequence {
+    display: none !important;
+  }
+  .bg-overlay,
+  .bg-particles,
+  #typewriter-text {
+    animation: none !important;
+  }
+  .glitch-hover::before,
+  .glitch-hover::after {
+    content: none !important;
+  }
+  .reveal {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}

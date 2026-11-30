@@ -1,7 +1,17 @@
 {%- seo -%}
+<script>
+  // Decide before first paint whether the intro screen should show at all.
+  (function () {
+    var skip = false;
+    try {
+      skip = (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) ||
+        localStorage.getItem("livey-intro-seen") === "1";
+    } catch (e) {}
+    if (skip) document.documentElement.classList.add("no-boot");
+  })();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;600;700&family=JetBrains+Mono:wght@300;400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-<link rel="stylesheet" href="/assets/css/main.css?v=4">
-<link rel="stylesheet" href="/assets/css/personal.css">
+<link rel="stylesheet" href="/assets/css/main.css?v=5">

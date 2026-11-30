@@ -5,7 +5,7 @@ permalink: /s1b-group/
 ---
 
 <div class="reveal">
-  <img src="/assets/media/s1b-banner.png" alt="S1b Gr0up Banner" style="width: 100%; border-radius: 18px; border: 1px solid var(--border); box-shadow: 0 0 40px rgba(255, 0, 85, 0.15); margin-bottom: 40px;">
+  <img src="/assets/media/s1b-banner.webp" width="470" height="364" alt="S1b Gr0up Banner" style="width: 100%; border-radius: 18px; border: 1px solid var(--border); box-shadow: 0 0 40px rgba(255, 0, 85, 0.15); margin-bottom: 40px;">
 </div>
 
 <section class="hero reveal">
