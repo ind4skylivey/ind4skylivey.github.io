@@ -11,4 +11,8 @@ tags:
   - CLI
   - Wine
   - Creative Tools
+community: true
+language: "Python"
+stars: 46
+stars_as_of: "2026-11-30"
 ---

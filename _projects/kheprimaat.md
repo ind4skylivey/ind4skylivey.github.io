@@ -14,17 +14,29 @@ tags:
   - Reconnaissance
   - REST API
 stats:
-  - value: "10K+"
-    label: "Lines of Rust"
+  - value: "Rust"
+    label: "Language"
   - value: "Async"
     label: "Runtime"
-  - value: "99.9%"
+  - value: "80%+"
     label: "Test Coverage"
+case_id: "CASE-005"
+rank: 5
+category: "automation / evidence"
+problem: "Recon pipelines pile up output with no trail of what ran, when, or why."
+approach: "A Rust/Tokio orchestrator that chains Subfinder, HTTPX, Nuclei and SQLMap through a priority queue, streams events over SSE and redacts 30+ secret patterns from the evidence."
+evidence: "Public repo with API examples and lab-safe defaults."
+evidence_links:
+  - label: "Repository"
+    url: "https://github.com/ind4skylivey/kheprimaat"
+thumb: "/assets/media/cases/case-kheprimaat.webp"
+thumb_alt: "Geometric purple scarab with a cyan disc, an evidence pipeline and a scale with a feather"
+case_tags: ["Rust", "Tokio", "Recon"]
 ---
 
 ## Executive Summary
 
-KhepriMaat represents the next generation of security automation, combining Rust's performance and safety guarantees with modern async architecture. Designed for enterprise security teams, it provides a scalable, API-first approach to offensive security operations while maintaining strict safety controls for lab environments.
+KhepriMaat combines Rust's safety guarantees with an async architecture to run offensive security pipelines through an API, with strict safety controls for lab environments.
 
 ## Technical Architecture
 
@@ -134,9 +146,11 @@ curl https://api.kheprimaat.local/scans/$SCAN_ID/results \
   -H "Authorization: Bearer $TOKEN"
 ```
 
-## Performance Benchmarks
+## Performance Goals
 
-| Operation | KhepriMaat | Python Alternative | Improvement |
+These are targets from the design notes, not a published benchmark. A reproducible benchmark is on the roadmap.
+
+| Operation | KhepriMaat target | Python baseline | Expected gain |
 |-----------|------------|-------------------|-------------|
 | Subdomain Enum | 45s | 8m 30s | 11.3x faster |
 | Port Scan (1000 ports) | 12s | 2m 15s | 11.25x faster |

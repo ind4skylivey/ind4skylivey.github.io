@@ -1735,3 +1735,280 @@ code {
     grid-column: 1 / -1;
   }
 }
+
+/* --- WORK: case files, community tools --- */
+.work-section {
+  margin: var(--space-6) 0 var(--space-7);
+}
+.section-rule {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  margin-bottom: var(--space-4);
+}
+.section-rule h2 {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 20px;
+  white-space: nowrap;
+}
+.section-rule h2::before {
+  content: "## ";
+  color: var(--magenta);
+}
+.section-rule .rule {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, var(--line), var(--line-soft));
+}
+
+.cases {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: var(--space-4);
+  align-items: stretch;
+}
+.case {
+  --acc: var(--cyan);
+  --acc-rgb: var(--cyan-rgb);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+.case--research {
+  --acc: var(--purple);
+  --acc-rgb: var(--purple-rgb);
+}
+.case::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 3px;
+  background: var(--acc);
+  box-shadow: 0 0 12px var(--acc);
+  z-index: 2;
+}
+.case:hover,
+.case:focus-within {
+  transform: translateY(-3px);
+  border-color: rgba(var(--acc-rgb), 0.55);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35), 0 0 24px rgba(var(--acc-rgb), 0.18);
+}
+
+.case-thumb {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  border-bottom: 1px solid var(--line);
+  background:
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.025) 0 1px, transparent 1px 3px),
+    linear-gradient(rgba(74, 43, 53, 0.55) 1px, transparent 1px) 0 0 / 22px 22px,
+    linear-gradient(90deg, rgba(74, 43, 53, 0.55) 1px, transparent 1px) 0 0 / 22px 22px,
+    radial-gradient(circle at 75% 30%, rgba(var(--acc-rgb), 0.22), transparent 60%),
+    linear-gradient(160deg, #1b1020, #12091a);
+}
+.case-thumb img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.case-tid {
+  position: absolute;
+  left: var(--space-4);
+  bottom: var(--space-3);
+  font-family: var(--font-mono);
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: rgba(var(--acc-rgb), 0.85);
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.6);
+}
+.case-tid small {
+  display: block;
+  font-size: 10px;
+  font-weight: 400;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.case-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: var(--space-4) 18px 18px;
+}
+.case-id {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-2);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-muted);
+}
+.case-status {
+  color: var(--acc);
+  border: 1px solid rgba(var(--acc-rgb), 0.4);
+  border-radius: var(--radius-pill);
+  padding: 1px var(--space-2);
+  font-size: 10.5px;
+  white-space: nowrap;
+}
+.case h3 {
+  margin: 10px 0 var(--space-3);
+  font-family: var(--font-mono);
+  font-size: 17px;
+}
+.case h3 a {
+  color: var(--text);
+  text-decoration: none;
+}
+.case h3 a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+.case h3 a:focus-visible {
+  outline: none;
+}
+.case:focus-within {
+  outline: 2px solid var(--cyan);
+  outline-offset: 2px;
+}
+.case-sheet {
+  margin: 0;
+  display: grid;
+  grid-template-columns: 84px 1fr;
+  column-gap: 10px;
+  row-gap: 9px;
+  padding-top: var(--space-3);
+  border-top: 1px dashed var(--line);
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+.case-sheet dt {
+  padding-top: 2px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--magenta);
+}
+.case-sheet dd {
+  margin: 0;
+}
+.case-sheet a {
+  position: relative;
+  z-index: 2;
+  color: var(--cyan);
+}
+.case-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: auto;
+  padding-top: 14px;
+}
+.case-tags span {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-muted);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 2px 6px;
+}
+
+.tools {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: var(--space-3);
+}
+.tool {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-4);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-left: 2px solid var(--cyan);
+  border-radius: var(--radius-md);
+  text-decoration: none;
+  transition: border-color 0.18s ease;
+}
+.tool:hover,
+.tool:focus-visible {
+  border-color: rgba(var(--cyan-rgb), 0.55);
+  font-weight: inherit;
+  outline: none;
+}
+.tool:focus-visible {
+  box-shadow: 0 0 0 2px var(--cyan);
+}
+.tool-name {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+}
+.tool-desc {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+.tool-meta {
+  display: flex;
+  gap: var(--space-4);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-dim);
+}
+.tool-meta span:last-child {
+  color: var(--cyan);
+}
+
+.case-file {
+  --acc: var(--cyan);
+  --acc-rgb: var(--cyan-rgb);
+  max-width: 900px;
+  margin: var(--space-5) auto var(--space-6);
+  padding: var(--space-4) var(--space-5);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--acc);
+  border-radius: var(--radius-lg);
+}
+.case-file.case--research {
+  --acc: var(--purple);
+  --acc-rgb: var(--purple-rgb);
+}
+.case-file .case-id {
+  margin-bottom: var(--space-3);
+}
+.case-file .case-sheet {
+  font-size: 14px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .case,
+  .tool {
+    transition: none;
+  }
+  .case:hover,
+  .case:focus-within {
+    transform: none;
+  }
+}
+@media (max-width: 480px) {
+  .case-sheet {
+    grid-template-columns: 76px 1fr;
+  }
+}
+

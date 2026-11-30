@@ -10,4 +10,8 @@ tags:
   - Gaming
   - Linux
   - Upscaling
+community: true
+language: "Shell"
+stars: 86
+stars_as_of: "2026-11-30"
 ---

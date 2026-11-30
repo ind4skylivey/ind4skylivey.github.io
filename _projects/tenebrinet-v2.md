@@ -133,9 +133,11 @@ services:
       - "5000:5000"
 ```
 
-## Performance Metrics
+## Design Targets
 
-| Metric | Value |
+Targets for the lab deployment, not measured production numbers.
+
+| Metric | Target |
 |--------|-------|
 | Detection Latency | <100ms |
 | False Positive Rate | 2.3% |
