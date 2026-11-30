@@ -6,7 +6,7 @@ eyebrow: "Sunset guardian"
 lead: "A gentle fox-spirit of circuits and paper lanterns, reminding every project to breathe before it accelerates."
 ---
 <figure class="miyuki-portrait">
-  <img src="/assets/banners/miyuki-eternal.png"
+  <img src="/assets/banners/miyuki-eternal.webp" width="1024" height="1536"
        alt="Livey holding Miyuki, anime-style, warm sunset">
 </figure>
 
