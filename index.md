@@ -6,10 +6,9 @@ permalink: /
 
 <section class="hero reveal">
   <div class="hero-kicker">S1BGr0up.inc · Open Intelligence Division</div>
-  <h1><span id="typewriter-text" class="hidden" data-text="Engineering systems that break closed chains."></span></h1>
+  <h1><span id="typewriter-text" class="hidden" data-text="Livey: Security Researcher · Open-Source Builder · Founder of S1B Gr0up">Livey: Security Researcher · Open-Source Builder · Founder of S1B Gr0up</span></h1>
   <p class="hero-sub">
-    I’m iLivey, an Open Intelligence Engineer focused on cybersecurity, reverse engineering, AI-assisted tooling,
-    and Linux performance architecture. I design frameworks, workflows, and tools that turn complexity into leverage.
+    Offensive research, open-source security tooling and automation, built from an attacker’s point of view.
   </p>
   <div class="hero-inline">
     <span>// live mode enabled</span>
