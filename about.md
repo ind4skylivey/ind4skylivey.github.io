@@ -13,7 +13,7 @@ permalink: /about/
        <p class="hero-sub" style="margin: 0; color: var(--accent-2); font-family: 'JetBrains Mono', monospace; font-size: 14px;">ARCHITECTING THE UNSEEN. BREAKING THE CLOSED.</p>
      </div>
      <p style="font-size: 16px; line-height: 1.6; max-width: 800px;">
-       I am an <strong>Open Intelligence Engineer</strong> blending <span style="color: var(--accent);">cybersecurity</span>, <span style="color: var(--accent);">reverse engineering</span>, and <span style="color: var(--accent);">AI-assisted development</span>. I design systems that break closed chains, unlock hardware potential, and give developers leverage in their daily work.
+       I am a <strong>security researcher</strong>, open-source builder and founder of S1B Gr0up, blending <span style="color: var(--accent);">offensive security</span>, <span style="color: var(--accent);">reverse engineering</span>, and <span style="color: var(--accent);">automation</span>. I design systems that break closed chains, unlock hardware potential, and give developers leverage in their daily work.
      </p>
   </div>
 
