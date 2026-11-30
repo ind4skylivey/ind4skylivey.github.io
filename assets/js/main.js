@@ -1,27 +1,35 @@
 document.addEventListener('DOMContentLoaded', () => {
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // --- 1. TYPEWRITER EFFECT ---
   const typeWriterElement = document.getElementById('typewriter-text');
   if (typeWriterElement) {
     const text = typeWriterElement.getAttribute('data-text');
-    typeWriterElement.innerText = ''; // Clear initial text
-    typeWriterElement.classList.remove('hidden'); // Show cursor
+    if (reduceMotion) {
+      // Show the full line straight away
+      typeWriterElement.innerText = text;
+      typeWriterElement.classList.remove('hidden');
+      typeWriterElement.classList.add('typing-done');
+    } else {
+      typeWriterElement.innerText = ''; // Clear initial text
+      typeWriterElement.classList.remove('hidden'); // Show cursor
 
-    let i = 0;
-    const speed = 30; // typing speed in ms
+      let i = 0;
+      const speed = 30; // typing speed in ms
 
-    function type() {
-      if (i < text.length) {
-        typeWriterElement.innerHTML += text.charAt(i);
-        i++;
-        setTimeout(type, speed);
-      } else {
-        // Animation complete
-        typeWriterElement.classList.add('typing-done');
+      function type() {
+        if (i < text.length) {
+          typeWriterElement.innerHTML += text.charAt(i);
+          i++;
+          setTimeout(type, speed);
+        } else {
+          // Animation complete
+          typeWriterElement.classList.add('typing-done');
+        }
       }
+      // Small delay before starting
+      setTimeout(type, 500);
     }
-    // Small delay before starting
-    setTimeout(type, 500);
   }
 
   // --- 2. NEON READING PROGRESS BAR ---
@@ -221,10 +229,14 @@ document.addEventListener('DOMContentLoaded', () => {
     rootMargin: "0px 0px -50px 0px"
   });
 
-  allRevealElements.forEach(el => revealObserver.observe(el));
+  if (reduceMotion) {
+    allRevealElements.forEach(el => el.classList.add('active'));
+  } else {
+    allRevealElements.forEach(el => revealObserver.observe(el));
+  }
 
   // --- 6. 3D TILT EFFECT FOR CARDS ---
-  const cards = document.querySelectorAll('.card');
+  const cards = reduceMotion ? [] : document.querySelectorAll('.card');
 
   cards.forEach(card => {
     card.addEventListener('mousemove', (e) => {
@@ -248,7 +260,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // --- 7. GLITCH TEXT INITIALIZATION ---
   // Automatically add data-text attribute to card titles for the CSS glitch effect
-  const cardTitles = document.querySelectorAll('.card h3 a');
+  const cardTitles = reduceMotion ? [] : document.querySelectorAll('.card h3 a');
   cardTitles.forEach(title => {
     title.parentElement.classList.add('glitch-hover');
     title.parentElement.setAttribute('data-text', title.innerText);
@@ -256,7 +268,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // --- 8. BACKGROUND PARALLAX ---
   const bgParticles = document.querySelector('.bg-particles');
-  if (bgParticles) {
+  if (bgParticles && !reduceMotion) {
     document.addEventListener('mousemove', (e) => {
       const x = (window.innerWidth - e.pageX * 2) / 100;
       const y = (window.innerHeight - e.pageY * 2) / 100;
@@ -278,23 +290,12 @@ document.addEventListener('DOMContentLoaded', () => {
   }, { threshold: 0.2 });
 
   skillFills.forEach(fill => {
+    if (reduceMotion) {
+      fill.style.width = fill.getAttribute('data-width');
+      return;
+    }
     fill.style.width = '0%'; // Start at 0
     skillObserver.observe(fill);
   });
-
-  // --- 10. VIDEO HOVER AUDIO CONTROL ---
-  const contactVideo = document.getElementById('contact-video');
-  if (contactVideo) {
-    // Set initial volume to 50% to avoid blasting ears
-    contactVideo.volume = 0.5;
-
-    contactVideo.addEventListener('mouseenter', () => {
-      contactVideo.muted = false;
-    });
-
-    contactVideo.addEventListener('mouseleave', () => {
-      contactVideo.muted = true;
-    });
-  }
 
 });
