@@ -1,5 +1,5 @@
 document.addEventListener('DOMContentLoaded', () => {
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // --- 1. TYPEWRITER EFFECT ---
   const typeWriterElement = document.getElementById('typewriter-text');

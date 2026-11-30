@@ -4,7 +4,7 @@
   (function () {
     var skip = false;
     try {
-      skip = window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+      skip = (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) ||
         localStorage.getItem("livey-intro-seen") === "1";
     } catch (e) {}
     if (skip) document.documentElement.classList.add("no-boot");

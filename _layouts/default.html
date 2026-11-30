@@ -80,7 +80,7 @@
     {%- endif %}
     <script src="/assets/js/main.js?v=3"></script>
     <script>
-      const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const prefersReducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
       // Intro screen: first visit only, and always skippable
       (function () {
