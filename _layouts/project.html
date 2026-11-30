@@ -594,6 +594,23 @@ layout: default
     {% endif %}
   </header>
 
+  {% if page.case_id %}
+  <section class="case-file{% if page.status == 'research' %} case--research{% endif %}" aria-label="Case file">
+    <div class="case-id"><span>{{ page.case_id }} · {{ page.category }}</span><span class="case-status">● {{ page.status }}</span></div>
+    <dl class="case-sheet">
+      <dt>PROBLEM</dt><dd>{{ page.problem }}</dd>
+      <dt>APPROACH</dt><dd>{{ page.approach }}</dd>
+      <dt>EVIDENCE</dt><dd>{{ page.evidence }}{% if page.evidence_links %}{% for l in page.evidence_links %} <a href="{{ l.url }}"{% if l.url contains '://' %} target="_blank" rel="noopener"{% endif %}>{{ l.label }} ↗</a>{% endfor %}{% endif %}</dd>
+      {%- if page.outcome %}
+      <dt>OUTCOME</dt><dd>{{ page.outcome }}</dd>
+      {%- endif %}
+      {%- if page.companion %}
+      <dt>COMPANION</dt><dd><a href="{{ page.companion.url }}">{{ page.companion.title }}</a>, {{ page.companion.note }}</dd>
+      {%- endif %}
+    </dl>
+  </section>
+  {% endif %}
+
   <section class="project-body">
     {{ content }}
   </section>

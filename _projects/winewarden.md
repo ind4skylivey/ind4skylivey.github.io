@@ -1,6 +1,6 @@
 ---
 title: "WineWarden"
-description: Enterprise-grade security sandbox for Windows games on Linux. Kernel-level isolation with Landlock LSM, Seccomp BPF, filesystem virtualization. Real-time TUI monitoring, dynamic trust scoring.
+description: Security sandbox for Windows games on Linux. Kernel-enforced isolation with Landlock LSM, seccomp BPF and filesystem virtualization, plus real-time TUI monitoring and dynamic trust scoring.
 layout: project
 repo: "https://github.com/S1b-Team/winewarden"
 featured: true
@@ -12,11 +12,23 @@ tags:
   - Linux Gaming
   - Wine
   - Proton
+case_id: "CASE-003"
+rank: 3
+category: "sandbox / runtime"
+problem: "Windows games under Wine or Proton run with full access to your home directory and network."
+approach: "A Rust sandbox built on Landlock, seccomp and mount namespaces, with a TUI monitor and a per-game trust score."
+evidence: "Public repo under S1B Gr0up with install and configuration docs."
+evidence_links:
+  - label: "Repository"
+    url: "https://github.com/S1b-Team/winewarden"
+thumb: "/assets/media/cases/case-winewarden.webp"
+thumb_alt: "Cyan shield around a sandbox cube, with a game controller and a wine glass"
+case_tags: ["Rust", "Landlock", "Seccomp"]
 ---
 
 ## Executive Summary
 
-WineWarden represents a paradigm shift in Linux gaming security, providing kernel-level isolation for Windows applications running through Wine/Proton. Built with Rust's memory safety guarantees, it eliminates an entire class of vulnerabilities while maintaining sub-millisecond performance overhead.
+WineWarden adds kernel-enforced isolation for Windows applications running through Wine/Proton. It's written in Rust, and the goal is to keep the overhead low enough that you don't notice it while playing.
 
 ## Technical Architecture
 
@@ -40,9 +52,11 @@ WineWarden represents a paradigm shift in Linux gaming security, providing kerne
 - Child process limits (configurable, default: 50)
 - Dynamic trust scoring algorithm (0-100 scale)
 
-### Performance Metrics
+### Design Targets
 
-| Metric | Value | Benchmark |
+These are the numbers the sandbox is built against. They aren't published benchmarks yet.
+
+| Metric | Target | Scenario |
 |--------|-------|-----------|
 | Startup Time | <50ms | Cold start |
 | Memory Overhead | 15MB | Per sandbox |
@@ -53,9 +67,9 @@ WineWarden represents a paradigm shift in Linux gaming security, providing kerne
 
 ### 🛡️ Defense in Depth
 - **Landlock LSM**: Kernel-level filesystem sandboxing
-- **Seccomp BPF**: Syscall filtering with 200+ rules
+- **Seccomp BPF**: Syscall filtering with a curated rule set
 - **Mount Namespaces**: Complete filesystem isolation
-- **Capability Dropping**: Removes 95% of unnecessary privileges
+- **Capability Dropping**: Drops the capabilities a game doesn't need
 
 ### 📊 Real-time Monitoring
 - **TUI Dashboard**: 20 FPS rendering with Ratatui

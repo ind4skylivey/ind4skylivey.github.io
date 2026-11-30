@@ -1,0 +1,25 @@
+{%- assign p = include.project -%}
+{%- assign thumb_file = site.static_files | where: "path", p.thumb | first -%}
+<article class="case{% if p.status == 'research' %} case--research{% endif %}">
+  <div class="case-thumb">
+    {%- if thumb_file %}
+    <img src="{{ p.thumb }}" width="1200" height="675" loading="lazy" decoding="async" alt="{{ p.thumb_alt | default: p.title | escape }}">
+    {%- endif %}
+    <div class="case-tid"><small>case file</small>{{ p.case_id }}</div>
+  </div>
+  <div class="case-body">
+    <div class="case-id"><span>{{ p.category }}</span><span class="case-status">● {{ p.status }}</span></div>
+    <h3><a href="{{ p.url }}">{{ p.title }}</a></h3>
+    <dl class="case-sheet">
+      <dt>PROBLEM</dt><dd>{{ p.problem }}</dd>
+      <dt>APPROACH</dt><dd>{{ p.approach }}</dd>
+      <dt>EVIDENCE</dt><dd>{{ p.evidence }}</dd>
+      {%- if p.companion %}
+      <dt>COMPANION</dt><dd><a href="{{ p.companion.url }}">{{ p.companion.title }}</a>, {{ p.companion.note }}</dd>
+      {%- endif %}
+    </dl>
+    {%- if p.case_tags %}
+    <div class="case-tags">{% for t in p.case_tags %}<span>{{ t }}</span>{% endfor %}</div>
+    {%- endif %}
+  </div>
+</article>
