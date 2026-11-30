@@ -3,6 +3,7 @@ title: "qutes1b"
 description: Tactical Qutebrowser configuration engineered for security operators and red team professionals. Features Matrix HUD, live threat intel feeds, and mission-critical tracking systems.
 layout: project
 repo: "https://github.com/ind4skylivey/qutes1b"
+private: true
 featured: true
 status: active
 tags:

@@ -35,4 +35,4 @@ impl Drop for Secret {
 
 Security doesn't have to be ugly. Ghost Shell comes with the **Cyber-Noir** theme out of the box, featuring high-contrast syntax highlighting and a minimal HUD.
 
-Check out the [project page](/projects/ghost-shell/) for installation instructions.
+Check out the [project page](/projects/ghost-intheshell/) for installation instructions.
