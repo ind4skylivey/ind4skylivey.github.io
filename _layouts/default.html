@@ -152,13 +152,23 @@
           setOpen(toggle.getAttribute("aria-expanded") !== "true");
         });
         document.addEventListener("keydown", (e) => {
+          const palette = document.getElementById("cmd-palette-overlay");
+          if (e.defaultPrevented || (palette && palette.classList.contains("visible"))) return;
           if (e.key === "Escape" && header.classList.contains("nav-open")) {
             setOpen(false);
             toggle.focus();
           }
         });
+        let focusWasInMenu = false;
+        document.addEventListener("pointerdown", () => {
+          focusWasInMenu = header.contains(document.activeElement) && document.activeElement !== toggle;
+        }, true);
         document.addEventListener("click", (e) => {
-          if (header.classList.contains("nav-open") && !header.contains(e.target)) setOpen(false);
+          if (!header.classList.contains("nav-open")) return;
+          const fromPalette = e.target.closest && e.target.closest("[data-cmd-open]");
+          if (header.contains(e.target) && !fromPalette) return;
+          setOpen(false);
+          if (focusWasInMenu && !fromPalette) toggle.focus();
         });
       })();
 

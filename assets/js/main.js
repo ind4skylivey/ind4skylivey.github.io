@@ -99,7 +99,7 @@ document.addEventListener('DOMContentLoaded', () => {
       { id: 'home', label: 'Go to Home', icon: '🏠', action: () => window.location.href = '/' },
       { id: 'projects', label: 'Work: projects and tools', icon: '🚀', action: () => window.location.href = '/projects/' },
       { id: 'research', label: 'Access Research Logs', icon: '🧪', action: () => window.location.href = '/research/' },
-      { id: 'blog', label: 'Writing: lab notes', icon: '📝', action: () => window.location.href = '/blog/' },
+      { id: 'blog', label: 'Writing: blog and lab notes', icon: '📝', action: () => window.location.href = '/blog/' },
       { id: 'about', label: 'Who is Livey?', icon: '👤', action: () => window.location.href = '/about/' },
       { id: 'contact', label: 'Open Comms / Contact', icon: '📡', action: () => window.location.href = '/contact/' },
       { id: 'terminal', label: 'Launch Web Terminal', icon: '💻', action: () => window.location.href = '/terminal/' },
@@ -171,6 +171,7 @@ document.addEventListener('DOMContentLoaded', () => {
         togglePalette(!isVisible);
       }
       if (e.key === 'Escape' && cmdOverlay.classList.contains('visible')) {
+        e.preventDefault();
         togglePalette(false);
       }
     });

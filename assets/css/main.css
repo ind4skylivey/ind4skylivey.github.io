@@ -1543,6 +1543,7 @@ code {
 }
 .site-nav a::before {
   content: "> ";
+  content: "> " / "";
   color: var(--cyan);
   opacity: 0;
 }
@@ -1554,10 +1555,6 @@ code {
 .site-nav a:hover::before {
   opacity: 1;
 }
-.site-nav a:hover {
-  font-weight: inherit;
-}
-
 .nav-kbd {
   display: inline-flex;
   align-items: center;
@@ -1629,6 +1626,9 @@ code {
 .site-footer a:focus-visible {
   outline: 2px solid var(--cyan);
   outline-offset: 3px;
+}
+.site-header a:focus-visible,
+.site-footer a:focus-visible {
   border-radius: var(--radius-sm);
 }
 
@@ -1718,7 +1718,6 @@ code {
 }
 .site-footer a:hover {
   color: var(--cyan);
-  font-weight: inherit;
 }
 .footer-bottom {
   padding-top: var(--space-4);
