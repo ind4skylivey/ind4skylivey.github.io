@@ -6,7 +6,6 @@ author:
   email: "ind4skylivey@proton.me"
   github_username: "ind4skylivey"
 signature: "Open intelligence is ethical intelligence."
-image: "/assets/others/ind4skylivey-site.png"
 markdown: kramdown
 plugins:
   - jekyll-feed
@@ -30,3 +29,12 @@ exclude:
   - Gemfile
   - Gemfile.lock
 # Trigger rebuild
+
+twitter:
+  card: summary_large_image
+
+defaults:
+  - scope:
+      path: ""
+    values:
+      image: "/assets/media/og-card.jpg"

@@ -100,7 +100,7 @@ permalink: /
     <div class="card">
       <h3 class="glitch-hover" data-text="{{ spotlight.title }}"><a href="{{ spotlight.url }}">{{ spotlight.title }}</a></h3>
       <p>{{ spotlight.description }}</p>
-      {% if spotlight.repo %}<p><a href="{{ spotlight.repo }}" target="_blank" rel="noopener">View repository ↗</a></p>{% endif %}
+      {% if spotlight.private %}<p><span class="pill">Private repo · demo on request</span></p>{% elsif spotlight.repo %}<p><a href="{{ spotlight.repo }}" target="_blank" rel="noopener">View repository ↗</a></p>{% endif %}
     </div>
     {% endfor %}
   </div>
