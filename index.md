@@ -2,166 +2,69 @@
 layout: default
 title: "Home"
 permalink: /
+home_cases: [CASE-001, CASE-004, CASE-002]
+home_research: laravel-supply-chain-defense
 ---
+{%- assign case_projects = site.projects | where_exp: "p", "p.case_id" -%}
+{%- assign featured_note = site.research | where: "slug", page.home_research | first -%}
 
-<section class="hero reveal">
-  <div class="hero-kicker">S1BGr0up.inc · Open Intelligence Division</div>
-  <h1><span id="typewriter-text" class="hidden" data-text="Livey: Security Researcher · Open-Source Builder · Founder of S1B Gr0up">Livey: Security Researcher · Open-Source Builder · Founder of S1B Gr0up</span></h1>
-  <p class="hero-sub">
-    Offensive research, open-source security tooling and automation, built from an attacker’s point of view.
-  </p>
-  <div class="hero-inline">
-    <span>// live mode enabled</span>
-    <span class="cursor"></span>
+<section class="home-hero" aria-labelledby="home-title">
+  <div class="home-hero-text">
+    <p class="home-prompt" aria-hidden="true">root@s1b:~$ <span>whoami</span></p>
+    <h1 id="home-title">Livey<span class="home-caret" aria-hidden="true">_</span></h1>
+    <p class="home-roles"><span>Security Researcher</span><i aria-hidden="true">·</i><span class="sr-only">, </span><wbr><span>Open-Source Builder</span><i aria-hidden="true">·</i><span class="sr-only">, </span><wbr><span>Founder of S1B Gr0up</span></p>
+    <p class="home-lead">I build security tooling and automation from an attacker's point of view: intercepting proxies, supply-chain scanners, honeypots and hardened baselines for the stacks I work in every day.</p>
+    <div class="home-cta">
+      <a class="home-btn home-btn--primary" href="/projects/">View case files</a>
+      <a class="home-btn home-btn--ghost" href="/research/">Read research</a>
+    </div>
   </div>
-  <div style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--muted); margin-top: 8px; opacity: 0.7;">
-    <span style="color: var(--accent-2); margin-right: 6px;">::</span> SYSTEM ACCESS: <span style="color: var(--text); border: 1px solid var(--border); padding: 1px 4px; border-radius: 4px;">[CTRL+K]</span> for command palette
+  <picture class="home-art">
+    <source srcset="/assets/media/hero-portrait.webp" type="image/webp">
+    <img src="/assets/media/hero-portrait.jpg" width="720" height="900" fetchpriority="high" decoding="async" alt="Illustrated portrait of Livey in a hoodie and headphones, holding a glowing padlock, with a magnifying glass over a bug and circuit lines around her">
+  </picture>
+</section>
+
+<ul class="home-stats" aria-label="At a glance">
+  <li class="home-stat">
+    <span class="home-stat-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span>
+    <span><b>{{ case_projects.size }}</b><small>flagship tools</small></span>
+  </li>
+  <li class="home-stat home-stat--alt">
+    <span class="home-stat-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg></span>
+    <span><b>{{ site.research.size }}</b><small>research notes</small></span>
+  </li>
+  <li class="home-stat">
+    <span class="home-stat-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 4l-3 16"/></svg></span>
+    <span><b>Rust<em aria-hidden="true">·</em>PHP<em aria-hidden="true">·</em>Py</b><small>main stacks</small></span>
+  </li>
+  <li class="home-stat home-stat--alt">
+    <span class="home-stat-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2l8 4.5v11L12 22l-8-4.5v-11z"/><path d="M12 22V12M20 6.5L12 12 4 6.5"/></svg></span>
+    <span><b><a href="/s1b-group/">S1B Gr0up</a></b><small>open-source org</small></span>
+  </li>
+</ul>
+
+<section class="home-section" aria-labelledby="home-cases">
+  <div class="section-rule">
+    <h2 id="home-cases">Case files</h2><span class="rule" aria-hidden="true"></span>
+    <a class="home-more" href="/projects/">all work <span aria-hidden="true">→</span></a>
   </div>
-  <div class="hero-actions">
-    <a class="btn" href="/projects/">Explore Projects</a>
-    <a class="btn btn-outline" href="/research/">View Research Logs</a>
+  <div class="cases">
+    {%- for cid in page.home_cases %}
+    {%- assign p = case_projects | where: "case_id", cid | first -%}
+    {%- if p %}{% include case-card.html project=p %}{% endif -%}
+    {%- endfor %}
   </div>
 </section>
 
-<section class="section reveal">
-  <div class="section-header">
-    <div>
-      <h2 style="color: var(--accent-2);">Featured Research</h2>
-      <p class="section-sub">Latest in-depth analysis and defense frameworks.</p>
-    </div>
-  </div>
-  <div class="card glass-panel" style="border-color: rgba(0, 242, 195, 0.4); background: linear-gradient(180deg, rgba(13,15,24,0.8) 0%, rgba(0,242,195,0.05) 100%);">
-    <div class="tags" style="margin-bottom: 12px;">
-      <span class="pill" style="color: #00f2c3; border-color: rgba(0, 242, 195, 0.5);">STATUS: ACTIVE 🟢</span>
-      <span class="pill">PHP / Laravel</span>
-      <span class="pill">Supply Chain Security</span>
-    </div>
-    <h3 class="glitch-hover" data-text="Laravel Supply-Chain Defense" style="font-size: 24px; margin-bottom: 10px;">
-      <a href="/research/laravel-supply-chain-defense/" style="text-decoration: none; color: var(--text);">Laravel Supply-Chain Defense</a>
-    </h3>
-    <p style="max-width: 800px; margin-bottom: 16px;">
-      A practical defense model for the Composer ecosystem. Strategies for hardening PHP/Laravel projects against dependency confusion, trojanized packages, and maintainer compromise.
-    </p>
-    <div style="display: flex; flex-wrap: wrap; gap: 30px; margin-bottom: 24px;">
-      <ul class="list-dots" style="margin-top: 0;">
-        <li>LiveyScore™ 2.0 Scoring Engine</li>
-        <li>Policy-based Allow/Deny Lists</li>
-      </ul>
-      <ul class="list-dots" style="margin-top: 0;">
-        <li>Automated CI/CD Integration</li>
-        <li>Visual Threat Dashboard</li>
-      </ul>
-    </div>
-    <a class="btn" href="/research/laravel-supply-chain-defense/">Read Full Research &rarr;</a>
-  </div>
-</section>
-
-<section class="section reveal">
-  <div class="section-header">
-    <div>
-      <h2>What I Build</h2>
-      <p class="section-sub">Systems, frameworks, and tools for developers, researchers, and security teams.</p>
-    </div>
-    <span class="pill">Open Systems · Ethical Hacking</span>
-  </div>
-  <div class="grid">
-    <div class="card">
-      <h3>AI-Assisted Tooling</h3>
-      <p>Local and remote AI integrated into developer workflows: refactoring, analysis, automation, and secure copilots.</p>
-    </div>
-    <div class="card">
-      <h3>Security & Reverse Engineering</h3>
-      <p>Tools and baselines for red teams, malware analysis, and secure Laravel / Linux environments.</p>
-    </div>
-    <div class="card">
-      <h3>Linux Performance Architecture</h3>
-      <p>Upscaling frameworks, GPU/CPU tuning, and observability stacks tailored for power users and researchers.</p>
-    </div>
-    <div class="card">
-      <h3>Developer Productivity Systems</h3>
-      <p>IDE configs, CLI assistants, and automation pipelines that turn daily workflows into repeatable power moves.</p>
-    </div>
-  </div>
-</section>
-
-<section class="section reveal">
-  <div class="section-header">
-    <div>
-      <h2>Project Spotlight</h2>
-      <p class="section-sub">A glimpse into the tools that define my current work.</p>
-    </div>
-  </div>
-
-{% assign spotlights = site.projects | where: "featured", true %}
-{% if spotlights.size > 0 %}
-
-  <div class="grid">
-    {% for spotlight in spotlights %}
-    <div class="card">
-      <h3 class="glitch-hover" data-text="{{ spotlight.title }}"><a href="{{ spotlight.url }}">{{ spotlight.title }}</a></h3>
-      <p>{{ spotlight.description }}</p>
-      {% if spotlight.private %}<p><span class="pill">Private repo · demo on request</span></p>{% elsif spotlight.repo %}<p><a href="{{ spotlight.repo }}" target="_blank" rel="noopener">View repository ↗</a></p>{% endif %}
-    </div>
-    {% endfor %}
-  </div>
-  {% else %}
-  <p>No featured project yet. Mark one of your projects with <code>featured: true</code> in its front matter.</p>
-  {% endif %}
-</section>
-
-<section class="section reveal">
-  <div class="section-header">
-    <div>
-      <h2>Core Philosophy</h2>
-      <p class="section-sub">How I think about engineering, security, and intelligence.</p>
-    </div>
-  </div>
-  <div class="grid">
-    <div class="card">
-      <h3>Open Intelligence</h3>
-      <ul class="list-dots">
-        <li>Intelligence should empower creators, not lock them in.</li>
-        <li>Local-first where possible, privacy-aware always.</li>
-      </ul>
-    </div>
-    <div class="card">
-      <h3>Security as Craft</h3>
-      <ul class="list-dots">
-        <li>Red teaming and reverse engineering as tools for understanding systems deeply.</li>
-        <li>Defensive value rooted in offensive insight.</li>
-      </ul>
-    </div>
-    <div class="card">
-      <h3>Engineering as Storytelling</h3>
-      <ul class="list-dots">
-        <li>Every tool encodes a way of thinking.</li>
-        <li>Good systems teach users to see differently.</li>
-      </ul>
-    </div>
-    <div class="card">
-      <h3>Respect for Time & Attention</h3>
-      <ul class="list-dots">
-        <li>Automation should reduce cognitive noise, not add more dashboards.</li>
-        <li>Good tools disappear into the flow.</li>
-      </ul>
-    </div>
-  </div>
-</section>
-
-<section class="section reveal">
-  <div class="section-header">
-    <div>
-      <h2>Lab Logs</h2>
-      <p class="section-sub">Recent writings, experiments, and notes from the field.</p>
-    </div>
-  </div>
-  <div class="grid">
-    {% for post in site.posts limit: 3 %}
-    <div class="card">
-      <div style="margin-bottom: 8px; font-size: 11px; color: var(--accent-2);">LOG: {{ post.date | date: "%Y.%m.%d" }}</div>
-      <h3 class="glitch-hover" data-text="{{ post.title }}"><a href="{{ post.url }}">{{ post.title }}</a></h3>
-      <p>{{ post.excerpt | strip_html | truncate: 130 }}</p>
-    </div>
-    {% endfor %}
-  </div>
+<section class="home-section" aria-labelledby="home-log">
+  <h2 id="home-log" class="sr-only">Latest writing and research</h2>
+  <ul class="home-log">
+    {%- if featured_note %}
+    <li><span class="home-log-d">featured</span><a href="{{ featured_note.url }}">{{ featured_note.title }}</a><span class="home-log-t">research</span></li>
+    {%- endif %}
+    {%- for post in site.posts limit: 2 %}
+    <li><time class="home-log-d" datetime="{{ post.date | date: '%Y-%m-%d' }}">{{ post.date | date: "%Y.%m" }}</time><a href="{{ post.url }}">{{ post.title }}</a><span class="home-log-t">writing</span></li>
+    {%- endfor %}
+  </ul>
 </section>
