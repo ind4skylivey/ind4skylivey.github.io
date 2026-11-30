@@ -15,37 +15,60 @@
       <div class="boot-line">Open Intelligence status: ONLINE</div>
       <button type="button" class="boot-skip">Skip intro</button>
     </div>
-    <header class="site-header">
+    {%- assign section = "" -%}
+    {%- if page.url == "/projects/" or page.collection == "projects" -%}{%- assign section = "work" -%}
+    {%- elsif page.url == "/research/" or page.collection == "research" -%}{%- assign section = "research" -%}
+    {%- elsif page.url == "/blog/" or page.collection == "posts" -%}{%- assign section = "writing" -%}
+    {%- elsif page.url == "/about/" -%}{%- assign section = "about" -%}
+    {%- elsif page.url == "/contact/" -%}{%- assign section = "contact" -%}
+    {%- endif %}
+    <header class="site-header" id="site-header">
       <div class="container nav">
         <a class="brand" href="/">
-          <span class="brand-main">Livey</span>
-          <span class="brand-sub">Security Researcher</span>
+          <span class="brand-main">LIVEY</span>
+          <span class="brand-sub">// ind4skylivey</span>
         </a>
-        <nav>
-          <a href="/about/">About</a>
-          <a href="/projects/">Projects</a>
-          <a href="/research/">Research</a>
-          <a href="/blog/">Lab Logs</a>
-          <a href="/s1b-group/">S1b Gr0up</a>
-          <a href="/terminal/">Terminal</a>
-          <a href="/contact/">Contact</a>
-          <a href="/personal/" aria-label="Personal Sanctuary">🐾 Personal</a>
+        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
+          <span class="nav-toggle-bars" aria-hidden="true"></span>
+          <span class="sr-only">Menu</span>
+        </button>
+        <nav class="site-nav" id="site-nav" aria-label="Main">
+          <a href="/projects/"{% if section == "work" %} class="is-active" aria-current="page"{% endif %}>Work</a>
+          <a href="/research/"{% if section == "research" %} class="is-active" aria-current="page"{% endif %}>Research</a>
+          <a href="/blog/"{% if section == "writing" %} class="is-active" aria-current="page"{% endif %}>Writing</a>
+          <a href="/about/"{% if section == "about" %} class="is-active" aria-current="page"{% endif %}>About</a>
+          <a href="/contact/"{% if section == "contact" %} class="is-active" aria-current="page"{% endif %}>Contact</a>
+          <button class="nav-kbd" type="button" data-cmd-open aria-label="Open command palette (Ctrl K)">Ctrl K</button>
         </nav>
       </div>
     </header>
     <main class="container main">{{ content }}</main>
     <footer class="site-footer">
-      <div class="container">
-        <p>
-          © {{ "now" | date: "%Y" }} Livey — Engineered by
-          <a href="https://github.com/S1b-Team" target="_blank" rel="noopener"
-            >S1BGr0up.inc</a
-          >
-          · Open Intelligence<br />
-          <span class="footer-quote"
-            >"Open intelligence is ethical intelligence."</span
-          >
-        </p>
+      <div class="container footer-grid">
+        <div class="footer-brand">
+          <span class="brand-main">LIVEY</span>
+          <p class="footer-quote">"Open intelligence is ethical intelligence."</p>
+        </div>
+        <nav aria-label="More">
+          <h2 class="footer-title">More</h2>
+          <ul class="footer-links">
+            <li><a href="/terminal/">Terminal</a></li>
+            <li><a href="/s1b-group/">S1B Gr0up</a></li>
+            <li><a href="/personal/">Personal</a></li>
+          </ul>
+        </nav>
+        <div>
+          <h2 class="footer-title">Elsewhere</h2>
+          <ul class="footer-links">
+            <li><a href="https://github.com/ind4skylivey" target="_blank" rel="noopener">GitHub</a></li>
+            <li><a href="https://github.com/S1b-Team" target="_blank" rel="noopener">S1B Gr0up on GitHub</a></li>
+            <li><a href="mailto:ind4skylivey@proton.me">Email</a></li>
+            <li><a href="/feed.xml">RSS</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="container footer-bottom">
+        © {{ "now" | date: "%Y" }} Livey · S1B Gr0up
       </div>
     </footer>
 
@@ -78,7 +101,7 @@
       mermaid.initialize({ startOnLoad: true, theme: 'dark' });
     </script>
     {%- endif %}
-    <script src="/assets/js/main.js?v=3"></script>
+    <script src="/assets/js/main.js?v=4"></script>
     <script>
       const prefersReducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -115,6 +138,29 @@
           document.documentElement.style.setProperty("--pointer-y", y.toString());
         });
       }
+
+      // Mobile menu
+      (function () {
+        const header = document.getElementById("site-header");
+        const toggle = header && header.querySelector(".nav-toggle");
+        if (!toggle) return;
+        const setOpen = (open) => {
+          header.classList.toggle("nav-open", open);
+          toggle.setAttribute("aria-expanded", open ? "true" : "false");
+        };
+        toggle.addEventListener("click", () => {
+          setOpen(toggle.getAttribute("aria-expanded") !== "true");
+        });
+        document.addEventListener("keydown", (e) => {
+          if (e.key === "Escape" && header.classList.contains("nav-open")) {
+            setOpen(false);
+            toggle.focus();
+          }
+        });
+        document.addEventListener("click", (e) => {
+          if (header.classList.contains("nav-open") && !header.contains(e.target)) setOpen(false);
+        });
+      })();
 
       // Intelligence Briefing toggle on blog
       document.addEventListener("DOMContentLoaded", function () {

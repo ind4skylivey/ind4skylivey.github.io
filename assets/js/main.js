@@ -97,12 +97,14 @@ document.addEventListener('DOMContentLoaded', () => {
     // Command Definitions
     const commands = [
       { id: 'home', label: 'Go to Home', icon: '🏠', action: () => window.location.href = '/' },
-      { id: 'projects', label: 'View Projects', icon: '🚀', action: () => window.location.href = '/projects/' },
+      { id: 'projects', label: 'Work: projects and tools', icon: '🚀', action: () => window.location.href = '/projects/' },
       { id: 'research', label: 'Access Research Logs', icon: '🧪', action: () => window.location.href = '/research/' },
-      { id: 'blog', label: 'Read Lab Notes', icon: '📝', action: () => window.location.href = '/blog/' },
+      { id: 'blog', label: 'Writing: lab notes', icon: '📝', action: () => window.location.href = '/blog/' },
       { id: 'about', label: 'Who is Livey?', icon: '👤', action: () => window.location.href = '/about/' },
       { id: 'contact', label: 'Open Comms / Contact', icon: '📡', action: () => window.location.href = '/contact/' },
       { id: 'terminal', label: 'Launch Web Terminal', icon: '💻', action: () => window.location.href = '/terminal/' },
+      { id: 's1b', label: 'S1B Gr0up', icon: '🛡️', action: () => window.location.href = '/s1b-group/' },
+      { id: 'personal', label: 'Personal Corner', icon: '🐾', action: () => window.location.href = '/personal/' },
       { id: 'github', label: 'View Source (GitHub)', icon: '🐙', action: () => window.open('https://github.com/ind4skylivey', '_blank') },
       { id: 'status', label: 'System Status Check', icon: '🟢', action: () => alert('SYSTEM INTEGRITY: 100%\nNET: SECURE\nOP-SEC: ACTIVE') }
     ];
@@ -199,6 +201,11 @@ document.addEventListener('DOMContentLoaded', () => {
       );
       activeIndex = 0;
       renderCommands();
+    });
+
+    // Header hint button
+    document.querySelectorAll('[data-cmd-open]').forEach((btn) => {
+      btn.addEventListener('click', () => togglePalette(true));
     });
 
     // Close on outside click
