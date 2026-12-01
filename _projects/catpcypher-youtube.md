@@ -5,6 +5,7 @@ layout: project
 repo: "https://github.com/ind4skylivey/Catpcypher-youtube"
 featured: false
 status: active
+section: sidequest
 tags:
   - CSS
   - Stylus

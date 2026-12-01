@@ -21,5 +21,6 @@
     {%- if p.case_tags %}
     <div class="case-tags">{% for t in p.case_tags %}<span>{{ t }}</span>{% endfor %}</div>
     {%- endif %}
+    {% include project-badges.html project=p %}
   </div>
 </article>

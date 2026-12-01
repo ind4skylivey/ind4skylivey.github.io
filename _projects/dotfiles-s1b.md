@@ -5,6 +5,7 @@ layout: project
 repo: "https://github.com/ind4skylivey/dotfiles-s1b"
 featured: false
 status: active
+section: sidequest
 tags:
   - Dotfiles
   - Arch Linux

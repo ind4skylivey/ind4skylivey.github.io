@@ -1,10 +1,11 @@
 ---
 title: "ZigHound"
-description: Advanced red team framework in Zig. Stealth reconnaissance, C2 with XChaCha20-Poly1305 encryption, interactive shell, persistence. Post-exploitation PrivEsc audit, process injection, exfiltration.
+description: "Red team framework in Zig for authorized engagements and labs: TCP scanning with banner grabbing, an encrypted C2 channel (XChaCha20-Poly1305), interactive shell and post-exploitation checks. Early stage; source is published for inspection only."
 layout: project
 repo: "https://github.com/ind4skylivey/ZigHound"
 featured: true
-status: active
+status: in-build
+section: toolbox
 tags:
   - Zig
   - Red Team

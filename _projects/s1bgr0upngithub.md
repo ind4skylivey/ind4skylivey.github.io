@@ -6,6 +6,7 @@ repo: "https://github.com/ind4skylivey/S1BGr0upNGithub"
 private: true
 featured: false
 status: active
+section: sidequest
 tags:
   - CSS
   - Theme

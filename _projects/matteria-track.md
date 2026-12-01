@@ -5,6 +5,7 @@ layout: project
 repo: "https://github.com/ind4skylivey/matteria-track"
 featured: false
 status: active
+section: sidequest
 tags:
   - Rust
   - CLI

@@ -1,11 +1,11 @@
 ---
 title: "qutes1b"
-description: Tactical Qutebrowser configuration engineered for security operators and red team professionals. Features Matrix HUD, live threat intel feeds, and mission-critical tracking systems.
+description: "Hardened qutebrowser setup focused on privacy: layered ad and tracker blocking, sane security defaults and a custom Matrix-style theme."
 layout: project
-repo: "https://github.com/ind4skylivey/qutes1b"
-private: true
+repo: "https://github.com/ind4skylivey/qutes1b-sec"
 featured: true
 status: active
+section: toolbox
 tags:
   - JavaScript
   - Qutebrowser
@@ -79,11 +79,9 @@ config.bind('K', 'scroll-page 0 -1')
 cp ~/.config/qutebrowser/config.py ~/.config/qutebrowser/config.py.backup
 
 # Clone repository
-git clone https://github.com/ind4skylivey/qutes1b.git
-
-# Install configuration
-cd qutes1b
-./install.sh
+git clone https://github.com/ind4skylivey/qutes1b-sec.git
+cd qutes1b-sec
+# Follow the setup steps in the repository README
 
 # Or manual installation
 cp config.py ~/.config/qutebrowser/

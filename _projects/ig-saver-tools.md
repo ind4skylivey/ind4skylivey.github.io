@@ -6,6 +6,7 @@ repo: "https://github.com/ind4skylivey/IG-saver-tools"
 private: true
 featured: false
 status: active
+section: sidequest
 tags:
   - Python
   - Instagram

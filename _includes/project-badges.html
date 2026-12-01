@@ -1,0 +1,7 @@
+{%- assign b = include.project -%}
+{%- if b.status == "in-build" or b.private -%}
+<div class="badges">
+  {%- if b.status == "in-build" %}<span class="badge badge--build">In build</span>{% endif -%}
+  {%- if b.private %}<span class="badge badge--private">Private repo</span>{% endif -%}
+</div>
+{%- endif -%}

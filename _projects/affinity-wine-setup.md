@@ -5,6 +5,7 @@ layout: project
 repo: "https://github.com/ind4skylivey/affinity-wine-setup"
 featured: false
 status: active
+see_also_of: affinity-cli
 tags:
   - Bash
   - Wine
