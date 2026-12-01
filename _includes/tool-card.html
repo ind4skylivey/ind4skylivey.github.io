@@ -1,0 +1,9 @@
+{%- assign p = include.project -%}
+<article class="case case--tool">
+  <div class="case-body">
+    <div class="case-id"><span>{{ p.tags | first }}</span><span class="case-status">● {% if p.status == "in-build" %}In build{% else %}{{ p.status }}{% endif %}</span></div>
+    <h3><a href="{{ p.url }}">{{ p.title }}</a></h3>
+    <p class="tool-desc">{{ p.description }}</p>
+    {% include project-badges.html project=p %}
+  </div>
+</article>

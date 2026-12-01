@@ -1,11 +1,12 @@
 ---
 title: "S1B Passport Guard"
-description: Advanced security package for Laravel/PHP authentication. Real-time threat detection, brute-force protection, anomaly detection, credential validation. Minimal dependencies, event-driven.
+description: "Authentication hardening package for Laravel: brute-force protection, anomaly detection and credential checks, event-driven with few dependencies."
 layout: project
 repo: "https://github.com/ind4skylivey/s1b-passport-guard"
 private: true
 featured: true
 status: active
+section: toolbox
 tags:
   - PHP
   - Laravel

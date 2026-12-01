@@ -6,6 +6,7 @@ repo: "https://github.com/ind4skylivey/the-nerve"
 private: true
 featured: false
 status: active
+section: sidequest
 tags:
   - Python
   - Terminal Game

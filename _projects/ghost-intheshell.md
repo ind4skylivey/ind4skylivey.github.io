@@ -4,7 +4,8 @@ description: Anti-forensic shell in Rust with memory zeroization, ChaCha20Poly13
 layout: project
 repo: "https://github.com/ind4skylivey/Ghost-intheShell"
 featured: true
-status: active
+status: in-build
+section: toolbox
 tags:
   - Rust
   - Shell

@@ -5,6 +5,7 @@ layout: project
 repo: "https://github.com/ind4skylivey/archynotch"
 featured: true
 status: active
+section: sidequest
 tags:
   - Rust
   - Linux

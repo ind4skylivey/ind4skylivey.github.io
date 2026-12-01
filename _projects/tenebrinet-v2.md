@@ -1,10 +1,11 @@
 ---
 title: "TenebriNET v2"
-description: ML-powered honeypot infrastructure. SSH/HTTP/FTP traps with credential capture. Neural engine auto-classifies attacks. FastAPI REST, Vue.js dashboard, real-time threat visualization.
+description: "Honeypot with SSH, HTTP and FTP traps that capture credentials and payloads. A scikit-learn classifier labels attack types; FastAPI backend, small web dashboard and Docker setup."
 layout: project
 repo: "https://github.com/ind4skylivey/tenebrinet-v2"
 featured: true
 status: active
+section: toolbox
 tags:
   - Python
   - Honeypot

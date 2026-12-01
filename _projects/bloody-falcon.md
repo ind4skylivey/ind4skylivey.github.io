@@ -6,6 +6,7 @@ repo: "https://github.com/ind4skylivey/bloody-falcon"
 private: true
 featured: true
 status: active
+section: toolbox
 tags:
   - Rust
   - OSINT

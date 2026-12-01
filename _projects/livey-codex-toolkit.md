@@ -6,6 +6,7 @@ repo: "https://github.com/ind4skylivey/livey-codex-toolkit"
 private: true
 featured: false
 status: active
+section: sidequest
 tags:
   - AI
   - Prompt Engineering

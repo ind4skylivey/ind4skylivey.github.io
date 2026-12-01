@@ -5,6 +5,7 @@ layout: project
 repo: "https://github.com/ind4skylivey/Gleam-Observer"
 featured: true
 status: active
+section: sidequest
 tags:
   - Rust
   - Monitoring

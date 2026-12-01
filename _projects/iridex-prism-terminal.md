@@ -5,6 +5,7 @@ layout: project
 repo: "https://github.com/ind4skylivey/iridex-prism-terminal"
 featured: true
 status: active
+section: sidequest
 tags:
   - Rust
   - Ratatui
