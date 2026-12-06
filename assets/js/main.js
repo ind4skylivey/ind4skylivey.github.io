@@ -290,4 +290,35 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  // --- 9. CONTACT VIDEO: plays on hover or focus, downloads on first use ---
+  const hoverVideo = document.getElementById('contact-video');
+  if (hoverVideo && !reduceMotion) {
+    let loaded = false;
+    const load = () => {
+      if (loaded) return;
+      hoverVideo.querySelectorAll('source[data-src]').forEach((source) => {
+        source.src = source.dataset.src;
+      });
+      hoverVideo.load();
+      loaded = true;
+    };
+    const play = () => {
+      load();
+      const attempt = hoverVideo.play();
+      if (attempt && attempt.catch) attempt.catch(() => {});
+    };
+    const pause = () => hoverVideo.pause();
+
+    hoverVideo.addEventListener('mouseenter', play);
+    hoverVideo.addEventListener('mouseleave', pause);
+    hoverVideo.addEventListener('focus', play);
+    hoverVideo.addEventListener('blur', pause);
+    // Touch screens have no hover: a tap toggles the loop instead.
+    if (window.matchMedia && window.matchMedia('(hover: none)').matches) {
+      hoverVideo.addEventListener('click', () => {
+        if (hoverVideo.paused) play(); else pause();
+      });
+    }
+  }
+
 });
