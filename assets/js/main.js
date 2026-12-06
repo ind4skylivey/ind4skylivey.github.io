@@ -206,7 +206,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Header hint button (shows the Mac shortcut on Apple devices)
     const platform = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || '';
-    const isMac = /Mac|iPhone|iPad/i.test(platform);
+    const isMac = /Mac|iOS|iPhone|iPad/i.test(platform);
     document.querySelectorAll('[data-cmd-open]').forEach((btn) => {
       if (isMac) {
         btn.textContent = '⌘K';
