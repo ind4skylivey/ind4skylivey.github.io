@@ -3,7 +3,6 @@ title: "ZigHound"
 description: "Red team framework in Zig for authorized engagements and labs: TCP scanning with banner grabbing, an encrypted C2 channel (XChaCha20-Poly1305), interactive shell and post-exploitation checks. Early stage; source is published for inspection only."
 layout: project
 repo: "https://github.com/ind4skylivey/ZigHound"
-featured: true
 status: in-build
 section: toolbox
 tags:

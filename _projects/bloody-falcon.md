@@ -4,7 +4,6 @@ description: Defensive OSINT radar ingesting scoped public signals into determin
 layout: project
 repo: "https://github.com/ind4skylivey/bloody-falcon"
 private: true
-featured: true
 status: active
 section: toolbox
 tags:

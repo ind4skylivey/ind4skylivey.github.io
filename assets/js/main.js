@@ -52,8 +52,8 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // --- 3. COPY CODE BUTTONS ---
-  // Find all code blocks wrapped in pre
-  const codeBlocks = document.querySelectorAll('pre');
+  // Find all code blocks wrapped in pre (Mermaid diagrams are not code to copy)
+  const codeBlocks = document.querySelectorAll('pre:not(.mermaid)');
 
   codeBlocks.forEach((block) => {
     // Create the button container
@@ -204,8 +204,14 @@ document.addEventListener('DOMContentLoaded', () => {
       renderCommands();
     });
 
-    // Header hint button
+    // Header hint button (shows the Mac shortcut on Apple devices)
+    const platform = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || '';
+    const isMac = /Mac|iPhone|iPad/i.test(platform);
     document.querySelectorAll('[data-cmd-open]').forEach((btn) => {
+      if (isMac) {
+        btn.textContent = '⌘K';
+        btn.setAttribute('aria-label', 'Open command palette (⌘K)');
+      }
       btn.addEventListener('click', () => togglePalette(true));
     });
 
@@ -283,27 +289,5 @@ document.addEventListener('DOMContentLoaded', () => {
       bgParticles.style.transform = `translate(${x}px, ${y}px)`;
     });
   }
-
-  // --- 9. SKILL BAR ANIMATION ---
-  const skillFills = document.querySelectorAll('.skill-fill');
-  const skillObserver = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        const fill = entry.target;
-        const width = fill.getAttribute('data-width');
-        fill.style.width = width;
-        skillObserver.unobserve(fill);
-      }
-    });
-  }, { threshold: 0.2 });
-
-  skillFills.forEach(fill => {
-    if (reduceMotion) {
-      fill.style.width = fill.getAttribute('data-width');
-      return;
-    }
-    fill.style.width = '0%'; // Start at 0
-    skillObserver.observe(fill);
-  });
 
 });

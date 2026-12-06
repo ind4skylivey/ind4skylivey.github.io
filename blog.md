@@ -1,6 +1,6 @@
 ---
 layout: default
-title: "Lab Logs"
+title: "Writing"
 permalink: /blog/
 ---
 
@@ -8,7 +8,7 @@ permalink: /blog/
 
   <div class="section-header" style="margin-bottom: 32px; align-items: center;">
     <div>
-      <h1 class="glitch-hover" data-text="Intelligence Logs">Intelligence Logs</h1>
+      <h1 class="glitch-hover" data-text="Writing">Writing</h1>
       <p class="section-sub">Research notes, technical deep dives, and field reports.</p>
     </div>
     <button id="briefing-toggle" class="btn btn-outline">Toggle Briefing Mode</button>

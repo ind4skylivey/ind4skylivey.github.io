@@ -3,6 +3,7 @@ layout: default
 title: "Multi-Network Cyberdecks: Simulated C2 for Secure Malware Execution"
 description: "Creating offensive network simulation scenarios using multi-network rootless containers for secure malware execution and C2 simulation."
 permalink: /research/offensive-network-simulation/
+date: 2025-12-05
 ---
 
 # Multi-Network Cyberdecks

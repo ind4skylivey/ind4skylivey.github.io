@@ -4,7 +4,6 @@ description: Automated Laravel security scanner catching misconfigurations befor
 layout: project
 repo: "https://github.com/ind4skylivey/laravel-secure-baseline"
 private: true
-featured: true
 status: active
 section: toolbox
 tags:

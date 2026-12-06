@@ -17,68 +17,64 @@ permalink: /about/
      </p>
   </div>
 
-  <!-- Skills Matrix -->
-  <h2 class="reveal" style="margin-bottom: 24px;">Skill Matrix</h2>
+  <!-- Stacks and proof -->
+  <h2 class="reveal" style="margin-bottom: 8px;">Stacks &amp; proof</h2>
+  <p class="section-sub reveal" style="margin-bottom: 24px;">Languages and tools I use in the work below. Each line links to its case file.</p>
   <div class="grid reveal">
 
-     <!-- Offensive Security -->
+     <!-- Offensive tooling -->
      <div class="card">
-        <h3 style="color: var(--red-team);">Offensive Security</h3>
-
-        <div class="skill-container">
-          <div class="skill-header"><span>Red Teaming / Pentesting</span><span>95%</span></div>
-          <div class="skill-bar"><div class="skill-fill" data-width="95%"></div></div>
-        </div>
-
-        <div class="skill-container">
-          <div class="skill-header"><span>Malware Analysis</span><span>85%</span></div>
-          <div class="skill-bar"><div class="skill-fill" data-width="85%"></div></div>
-        </div>
-
-        <div class="skill-container">
-          <div class="skill-header"><span>Reverse Engineering</span><span>90%</span></div>
-          <div class="skill-bar"><div class="skill-fill" data-width="90%"></div></div>
-        </div>
+        <h3 style="color: var(--red-team);">Offensive tooling</h3>
+        <ul class="proof-list">
+          <li>
+            <a href="/projects/int3rceptor/">Int3rceptor</a>
+            <span class="proof-stack">Rust · Vue.js</span>
+            <span class="proof-note">HTTP/HTTPS intercepting proxy with repeater and intruder.</span>
+          </li>
+          <li>
+            <a href="/projects/kheprimaat/">KhepriMaat</a>
+            <span class="proof-stack">Rust · Tokio</span>
+            <span class="proof-note">Recon pipeline chaining Subfinder, HTTPX, Nuclei and SQLMap.</span>
+          </li>
+        </ul>
      </div>
 
-     <!-- Engineering -->
+     <!-- Detection and defense -->
      <div class="card">
-        <h3 style="color: var(--accent);">Engineering</h3>
-
-        <div class="skill-container">
-          <div class="skill-header"><span>PHP / Laravel</span><span>98%</span></div>
-          <div class="skill-bar"><div class="skill-fill" data-width="98%"></div></div>
-        </div>
-
-        <div class="skill-container">
-          <div class="skill-header"><span>Rust / Systems</span><span>80%</span></div>
-          <div class="skill-bar"><div class="skill-fill" data-width="80%"></div></div>
-        </div>
-
-        <div class="skill-container">
-          <div class="skill-header"><span>Python / AI</span><span>88%</span></div>
-          <div class="skill-bar"><div class="skill-fill" data-width="88%"></div></div>
-        </div>
+        <h3 style="color: var(--accent);">Detection &amp; defense</h3>
+        <ul class="proof-list">
+          <li>
+            <a href="/projects/winewarden/">WineWarden</a>
+            <span class="proof-stack">Rust · Landlock · seccomp</span>
+            <span class="proof-note">Sandbox for Windows games running under Wine and Proton.</span>
+          </li>
+          <li>
+            <a href="/projects/mephala/">Mephala</a>
+            <span class="proof-stack">Python · FastAPI · Vue.js</span>
+            <span class="proof-note">Honeypot with Random Forest and Isolation Forest classifiers.</span>
+          </li>
+          <li>
+            <a href="/projects/liveysupplychain/">Livey Supply Chain</a>
+            <span class="proof-stack">Python · PHP · Composer</span>
+            <span class="proof-note">Offline-first dependency scanner with YAML policies. <a href="/research/laravel-supply-chain-defense/">Research note</a>.</span>
+          </li>
+        </ul>
      </div>
 
-     <!-- Operations -->
+     <!-- Community tools -->
      <div class="card">
-        <h3 style="color: var(--accent-2);">Operations</h3>
-
-        <div class="skill-container">
-          <div class="skill-header"><span>Linux / Bash</span><span>95%</span></div>
-          <div class="skill-bar"><div class="skill-fill" data-width="95%"></div></div>
-        </div>
-
-        <div class="skill-container">
-          <div class="skill-header"><span>CI/CD Pipelines</span><span>92%</span></div>
-          <div class="skill-bar"><div class="skill-fill" data-width="92%"></div></div>
-        </div>
-
-        <div class="skill-container">
-          <div class="skill-header"><span>Docker / K8s</span><span>85%</span></div>
-          <div class="skill-bar"><div class="skill-fill" data-width="85%"></div></div>
-        </div>
+        <h3 style="color: var(--accent-2);">Community tools</h3>
+        <ul class="proof-list">
+          {%- assign community = site.projects | where: "community", true | sort: "stars" | reverse %}
+          {%- for p in community %}
+          <li>
+            <a href="{{ p.url }}">{{ p.title }}</a>
+            <span class="proof-stack">{{ p.language }} · ★ {{ p.stars }}</span>
+            <span class="proof-note">{{ p.description | truncatewords: 14 }}</span>
+          </li>
+          {%- endfor %}
+        </ul>
+        <p class="proof-more"><a href="/projects/">All work →</a></p>
      </div>
 
   </div>

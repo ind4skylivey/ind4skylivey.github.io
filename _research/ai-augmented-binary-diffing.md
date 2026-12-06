@@ -3,6 +3,7 @@ layout: default
 title: "AI-Augmented Binary Diffing: LLMs in Reverse Engineering"
 description: "Leveraging Large Language Models to interpret binary differences, detect suspicious functions, and accelerate reverse engineering workflows."
 permalink: /research/ai-augmented-binary-diffing/
+date: 2025-12-05
 ---
 
 # AI-Augmented Binary Diffing
@@ -76,11 +77,11 @@ flowchart LR
     A[Clean Binary<br/>sample_clean.bin] --> P[Preprocessing]
     B[Suspect Binary<br/>sample_suspect.bin] --> P
 
-    P --> D[Binary Diff Engine<br/>(functions, CFG, hashes)]
+    P --> D["Binary Diff Engine<br/>(functions, CFG, hashes)"]
     D -->|JSON / CSV changes| F[Feature Extractor]
 
-    F --> L[LLM Analyzer<br/>(summaries + ranking)]
-    L --> R[Final Report<br/>"Suspicious Functions"]
+    F --> L["LLM Analyzer<br/>(summaries + ranking)"]
+    L --> R["Final Report<br/>#quot;Suspicious Functions#quot;"]
 ```
 
 ### 3.2 Components

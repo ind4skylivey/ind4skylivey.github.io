@@ -3,7 +3,6 @@ title: "qutes1b"
 description: "Hardened qutebrowser setup focused on privacy: layered ad and tracker blocking, sane security defaults and a custom Matrix-style theme."
 layout: project
 repo: "https://github.com/ind4skylivey/qutes1b-sec"
-featured: true
 status: active
 section: toolbox
 tags:

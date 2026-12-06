@@ -3,7 +3,6 @@ title: "Int3rceptor"
 description: Rust-powered HTTP/HTTPS intercepting proxy for penetration testing, with a Vue.js UI. Real-time traffic analysis, WebSocket interception, intruder/fuzzer and request repeater.
 layout: project
 repo: "https://github.com/S1b-Team/int3rceptor"
-featured: true
 status: active
 tags:
   - Rust

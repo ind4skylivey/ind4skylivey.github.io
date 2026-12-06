@@ -3,6 +3,7 @@ layout: default
 title: "Rootless Escape Resilience: Testing Container Isolation"
 description: "An in-depth analysis of escape resilience in rootless Podman containers on Arch Linux, featuring threat modeling, stress testing, and hardening."
 permalink: /research/rootless-escape-resilience/
+date: 2025-12-05
 ---
 
 # Rootless Escape Resilience
@@ -76,13 +77,13 @@ flowchart TD
     subgraph HOST [Arch Linux Host]
       K[Linux Kernel]
       subgraph USERSPACE [User Space]
-        U[Normal User (UID 1000)]
+        U["Normal User (UID 1000)"]
         P[Podman Rootless]
       end
     end
 
     subgraph CT [Container Namespace]
-      NSU[User NS (root mapped to 100000+)]
+      NSU["User NS (root mapped to 100000+)"]
       NSP[PID NS]
       NSN[Network NS]
       NSM[Mount NS]

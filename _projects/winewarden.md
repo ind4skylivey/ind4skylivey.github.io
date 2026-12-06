@@ -3,7 +3,6 @@ title: "WineWarden"
 description: Security sandbox for Windows games on Linux. Kernel-enforced isolation with Landlock LSM, seccomp BPF and filesystem virtualization, plus real-time TUI monitoring and dynamic trust scoring.
 layout: project
 repo: "https://github.com/S1b-Team/winewarden"
-featured: true
 status: active
 tags:
   - Rust

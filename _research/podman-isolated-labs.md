@@ -3,6 +3,7 @@ layout: default
 title: "Podman Isolated Labs"
 description: "Rootless, Multi-Network Containers for Malware Analysis and Secure Research"
 permalink: /research/podman-isolated-labs/
+date: 2025-11-13
 ---
 
 # Podman Isolated Labs
@@ -67,7 +68,7 @@ flowchart LR
     subgraph Network [Virtual Networks]
         LAN[netLAN 10.90.0.0/24]
         WAN[netWAN 10.91.0.0/24]
-        LAB[netLAB (Isolated)]
+        LAB["netLAB (Isolated)"]
     end
 
     subgraph Containers [User Namespace]

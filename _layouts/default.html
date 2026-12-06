@@ -42,7 +42,7 @@
         </nav>
       </div>
     </header>
-    <main class="container main">{{ content }}</main>
+    <main class="container main">{% if page.collection == "research" and page.date %}<p class="note-meta">Research · <time datetime="{{ page.date | date: '%Y-%m-%d' }}">{{ page.date | date: "%b %-d, %Y" }}</time></p>{% endif %}{{ content }}</main>
     <footer class="site-footer">
       <div class="container footer-grid">
         <div class="footer-brand">
@@ -95,13 +95,21 @@
       </div>
     </div>
 
-    {%- if page.mermaid or content contains 'class="mermaid"' %}
+    {%- if page.mermaid or content contains 'class="mermaid"' or content contains 'language-mermaid' %}
     <script type="module">
       import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs';
-      mermaid.initialize({ startOnLoad: true, theme: 'dark' });
+      // Markdown fences (```mermaid) come out as <pre><code class="language-mermaid">,
+      // which Mermaid ignores. Turn them into <pre class="mermaid"> before rendering.
+      document.querySelectorAll('pre > code.language-mermaid').forEach(function (code) {
+        var pre = code.parentElement;
+        pre.className = 'mermaid';
+        pre.textContent = code.textContent;
+      });
+      mermaid.initialize({ startOnLoad: false, theme: 'dark' });
+      mermaid.run({ querySelector: 'pre.mermaid' });
     </script>
     {%- endif %}
-    <script src="/assets/js/main.js?v=4"></script>
+    <script src="/assets/js/main.js?v=5"></script>
     <script>
       const prefersReducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -211,7 +219,7 @@
                 '- <span class="term-cmd">research</span>     → Research & Security'
               );
               printLine(
-                '- <span class="term-cmd">blog</span>         → Lab Logs'
+                '- <span class="term-cmd">blog</span>         → Writing'
               );
               printLine(
                 '- <span class="term-cmd">ai</span>           → AI & tooling focus'
