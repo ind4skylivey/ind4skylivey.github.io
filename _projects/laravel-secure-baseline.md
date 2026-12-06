@@ -6,6 +6,7 @@ repo: "https://github.com/ind4skylivey/laravel-secure-baseline"
 private: true
 featured: true
 status: active
+section: toolbox
 tags:
   - PHP
   - Laravel

@@ -1,10 +1,11 @@
 ---
 title: "S1B System (s1barch)"
-description: S1B System - Advanced automation for Arch Linux + DWM. 88+ scripts, 6500+ LOC. Eco-Workflow orchestration (Dev/Ops/Write/RedTeam). Audio, battery, network, DWM automation. Hardware-aware.
+description: "Automation scripts for an Arch Linux + DWM workstation: per-task workflows (dev, ops, writing, lab), audio, battery and network helpers, hardware-aware defaults."
 layout: project
 repo: "https://github.com/ind4skylivey/s1barch"
 featured: true
 status: active
+section: toolbox
 tags:
   - Bash
   - Arch Linux

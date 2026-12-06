@@ -16,7 +16,7 @@ layout: default
         <span class="version-badge">v{{ page.version }}</span>
         {% endif %}
         {% if page.status %}
-        <span class="status-badge status-{{ page.status }}">{{ page.status | upcase }}</span>
+        <span class="status-badge status-{{ page.status }}">{% if page.status == "in-build" %}IN BUILD{% else %}{{ page.status | upcase }}{% endif %}</span>
         {% endif %}
       </div>
       
@@ -53,6 +53,11 @@ layout: default
       </a>
       {% endif %}
     </div>
+
+    {% assign see_also = site.projects | where: "see_also_of", page.slug %}
+    {% if see_also.size > 0 %}
+    <p class="section-sub">See also: {% for s in see_also %}<a href="{{ s.url }}">{{ s.title }}</a>{% unless forloop.last %}, {% endunless %}{% endfor %}</p>
+    {% endif %}
 
     {% if page.tags %}
     <div class="tech-stack-section">

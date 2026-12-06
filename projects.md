@@ -21,6 +21,22 @@ permalink: /projects/
   </div>
 </section>
 
+{% assign toolbox = site.projects | where: "section", "toolbox" | sort: "title" %}
+{% if toolbox.size > 0 %}
+<section class="work-section" aria-labelledby="toolbox-title">
+  <div class="section-rule">
+    <h2 id="toolbox-title">Toolbox</h2>
+    <span class="rule" aria-hidden="true"></span>
+  </div>
+  <p class="section-sub">Smaller tools from the same work: recon, hardening and lab utilities. Offensive tools are meant for authorized labs and engagements.</p>
+  <div class="cases">
+  {% for p in toolbox %}
+    {% include tool-card.html project=p %}
+  {% endfor %}
+  </div>
+</section>
+{% endif %}
+
 {% assign community = site.projects | where: "community", true | sort: "stars" | reverse %}
 {% if community.size > 0 %}
 <section class="work-section" aria-labelledby="community-title">
@@ -43,21 +59,23 @@ permalink: /projects/
 </section>
 {% endif %}
 
-<section class="work-section" aria-labelledby="more-work-title">
+{% assign sidequests = site.projects | where: "section", "sidequest" | sort: "title" %}
+{% if sidequests.size > 0 %}
+<section class="work-section" aria-labelledby="side-quests-title">
   <div class="section-rule">
-    <h2 id="more-work-title">More work</h2>
+    <h2 id="side-quests-title">Side quests</h2>
     <span class="rule" aria-hidden="true"></span>
   </div>
+  <p class="section-sub">Gaming, themes and desktop utilities I build for fun.</p>
 <div class="grid">
-{% assign sorted = site.projects | sort: 'title' %}
-{% for p in sorted %}
-  {% unless p.case_id or p.community %}
+{% for p in sidequests %}
   <div class="card">
     <h3><a href="{{ p.url }}">{{ p.title }}</a></h3>
     <p>{{ p.description }}</p>
-    {% if p.private %}<p><span class="pill">Private repo · demo on request</span></p>{% elsif p.repo %}<p><a href="{{ p.repo }}" target="_blank" rel="noopener">Repository ↗</a></p>{% endif %}
+    {% include project-badges.html project=p %}
+    {% unless p.private %}{% if p.repo %}<p><a href="{{ p.repo }}" target="_blank" rel="noopener">Repository ↗</a></p>{% endif %}{% endunless %}
   </div>
-  {% endunless %}
 {% endfor %}
 </div>
 </section>
+{% endif %}

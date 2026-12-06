@@ -6,6 +6,7 @@ repo: "https://github.com/ind4skylivey/livey-notebook-docker"
 private: true
 featured: false
 status: active
+section: sidequest
 tags:
   - Docker
   - Bash

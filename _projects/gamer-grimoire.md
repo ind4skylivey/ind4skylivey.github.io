@@ -6,6 +6,7 @@ repo: "https://github.com/ind4skylivey/gamer-grimoire"
 private: true
 featured: false
 status: active
+section: sidequest
 tags:
   - Gaming
   - Strategy Guides

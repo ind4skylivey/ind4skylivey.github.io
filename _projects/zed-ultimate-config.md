@@ -6,6 +6,7 @@ repo: "https://github.com/ind4skylivey/zed-ultimate-config"
 private: true
 featured: false
 status: active
+section: sidequest
 tags:
   - Zed
   - Editor Config
