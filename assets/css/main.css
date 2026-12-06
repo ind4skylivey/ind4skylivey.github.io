@@ -2400,3 +2400,42 @@ pre.mermaid {
   text-transform: uppercase;
   color: var(--muted);
 }
+
+/* S1B page: synthwave art behind the intro card */
+.hero--synth::before {
+  display: none; /* the art replaces the spinning glow */
+}
+.hero--synth::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 58%;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, var(--panel) 0%, rgba(37, 23, 30, 0.72) 30%, rgba(37, 23, 30, 0.15) 70%, rgba(37, 23, 30, 0) 100%),
+    url("/assets/media/s1b-synth-bg.jpg") center / cover no-repeat;
+  background:
+    linear-gradient(90deg, var(--panel) 0%, rgba(37, 23, 30, 0.72) 30%, rgba(37, 23, 30, 0.15) 70%, rgba(37, 23, 30, 0) 100%),
+    image-set(url("/assets/media/s1b-synth-bg.webp") type("image/webp"), url("/assets/media/s1b-synth-bg.jpg") type("image/jpeg")) center / cover no-repeat;
+}
+.hero--synth > * {
+  position: relative;
+  z-index: 1;
+}
+.hero--synth .hero-sub {
+  max-width: 520px;
+}
+@media (max-width: 760px) {
+  /* Narrow screens: the art sits behind the whole card under a heavier veil. */
+  .hero--synth::after {
+    width: 100%;
+    background:
+      linear-gradient(rgba(25, 15, 20, 0.82), rgba(25, 15, 20, 0.88)),
+      url("/assets/media/s1b-synth-bg.jpg") 60% center / cover no-repeat;
+    background:
+      linear-gradient(rgba(25, 15, 20, 0.82), rgba(25, 15, 20, 0.88)),
+      image-set(url("/assets/media/s1b-synth-bg.webp") type("image/webp"), url("/assets/media/s1b-synth-bg.jpg") type("image/jpeg")) 60% center / cover no-repeat;
+  }
+}

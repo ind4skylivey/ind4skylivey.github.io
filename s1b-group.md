@@ -4,11 +4,16 @@ title: "S1b Gr0up"
 permalink: /s1b-group/
 ---
 
+{%- comment -%} Banner art: change this one name to swap it (expects NAME.webp, NAME-1200.webp and NAME.jpg in assets/media). {%- endcomment -%}
+{%- assign banner = "s1b-banner-v4" %}
 <div class="reveal">
-  <img src="/assets/media/s1b-banner.webp" width="470" height="364" alt="S1b Gr0up Banner" style="width: 100%; border-radius: 18px; border: 1px solid var(--border); box-shadow: 0 0 40px rgba(255, 0, 85, 0.15); margin-bottom: 40px;">
+  <picture>
+    <source type="image/webp" srcset="/assets/media/{{ banner }}-1200.webp 1200w, /assets/media/{{ banner }}.webp 2400w" sizes="(max-width: 1136px) 100vw, 1072px">
+    <img src="/assets/media/{{ banner }}.jpg" width="2400" height="800" alt="S1BGr0up.inc" decoding="async" style="display: block; width: 100%; height: auto; border-radius: 18px; border: 1px solid var(--border); box-shadow: 0 0 40px rgba(255, 0, 85, 0.15); margin-bottom: 40px;">
+  </picture>
 </div>
 
-<section class="hero reveal">
+<section class="hero hero--synth reveal">
   <div class="hero-kicker">S1BGr0up.inc · Hidden Operations Division</div>
   <h1 class="glitch-hover" data-text="We operate where the code ends.">We operate where the code ends.</h1>
   <p class="hero-sub">
