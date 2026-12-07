@@ -1,5 +1,4 @@
 ---
-layout: default
 title: "Cyber Hygiene in SMEs: Beyond the Basics"
 description: "Effective strategies for implementing robust cyber hygiene practices in Small and Medium Enterprises with limited resources."
 permalink: /research/cyber-hygiene-smes/

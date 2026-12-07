@@ -1,5 +1,4 @@
 ---
-layout: default
 title: "Zero-Trust for Small Teams: Practical Implementation"
 description: "A pragmatic guide to implementing Zero-Trust architecture in small engineering teams without enterprise-grade budgets."
 permalink: /research/zero-trust-small-teams/

@@ -1,5 +1,4 @@
 ---
-layout: default
 title: "Podman Isolated Labs"
 description: "Rootless, Multi-Network Containers for Malware Analysis and Secure Research"
 permalink: /research/podman-isolated-labs/

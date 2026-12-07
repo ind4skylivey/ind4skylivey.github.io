@@ -38,3 +38,7 @@ defaults:
       path: ""
     values:
       image: "/assets/media/og-card.jpg"
+  - scope:
+      path: "_research"
+    values:
+      layout: research

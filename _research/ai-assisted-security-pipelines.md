@@ -1,5 +1,4 @@
 ---
-layout: default
 title: "AI-Assisted Security Pipelines"
 description: "Applying local LLMs to assist code analysis and reverse engineering securely."
 date: 2025-11-13

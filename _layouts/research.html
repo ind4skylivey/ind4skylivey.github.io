@@ -1,0 +1,22 @@
+---
+layout: default
+---
+<article class="research-note">
+  <nav aria-label="Research">
+    <a href="/research/" class="hero-inline" style="font-size: 11px;">&larr; BACK TO RESEARCH INDEX</a>
+  </nav>
+
+  {% if page.tags.size > 0 %}
+  <div class="tags" style="margin: 16px 0;">
+    {% for tag in page.tags %}
+    <span class="pill">{{ tag }}</span>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  {{ content }}
+
+  <footer style="margin-top: 2rem;">
+    <a href="/research/" class="hero-inline" style="font-size: 11px;">&larr; BACK TO RESEARCH INDEX <span class="cursor"></span></a>
+  </footer>
+</article>
