@@ -4,7 +4,7 @@ title: "Contact"
 permalink: /contact/
 ---
 
-<div class="contact-container">
+<div>
 
   <!-- Header -->
   <div class="section-header reveal" style="margin-bottom: 40px;">
@@ -43,6 +43,18 @@ permalink: /contact/
         <a href="mailto:ind4skylivey@proton.me" class="btn">
           INITIATE TRANSMISSION
         </a>
+      </div>
+
+      <div style="margin-top: 24px;">
+        <p style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); margin-bottom: 4px;">When you write, include:</p>
+        <ul class="list-dots" style="font-size: 14px; margin-top: 4px;">
+          <li>Scope: what you want looked at or built</li>
+          <li>Context / goal: why it matters</li>
+          <li>Timeline: when you need it</li>
+        </ul>
+        <p style="margin-top: 16px; font-size: 13px; color: var(--muted);">
+          Or read the research notes first: <a href="/research/" style="color: var(--accent);">/research/</a>
+        </p>
       </div>
     </div>
 

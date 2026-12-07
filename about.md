@@ -4,7 +4,7 @@ title: "About"
 permalink: /about/
 ---
 
-<div class="about-container">
+<div>
 
   <!-- Hero / Bio -->
   <div class="glass-panel reveal" style="padding: 32px; border-radius: 18px; margin-bottom: 40px; display: flex; flex-direction: column; gap: 24px;">
@@ -15,6 +15,15 @@ permalink: /about/
      <p style="font-size: 16px; line-height: 1.6; max-width: 800px;">
        I am a <strong>security researcher</strong>, open-source builder and founder of S1B Gr0up, blending <span style="color: var(--accent);">offensive security</span>, <span style="color: var(--accent);">reverse engineering</span>, and <span style="color: var(--accent);">automation</span>. I design systems that break closed chains, unlock hardware potential, and give developers leverage in their daily work.
      </p>
+  </div>
+
+  <!-- Cross-links -->
+  <div class="glass-panel reveal" style="padding: 24px 32px; border-radius: 18px; margin-bottom: 40px; display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; justify-content: space-between;">
+    <p class="section-sub" style="margin: 0;">Research notes and writing live on the deck.</p>
+    <div style="display: flex; gap: 24px;">
+      <a href="/research/" class="hero-inline" style="font-size: 12px;">RESEARCH <span class="cursor"></span></a>
+      <a href="/blog/" class="hero-inline" style="font-size: 12px;">WRITING <span class="cursor"></span></a>
+    </div>
   </div>
 
   <!-- Stacks and proof -->
@@ -126,7 +135,7 @@ permalink: /about/
 
     <div class="timeline-item">
       <span class="timeline-date">ACTIVE FRONTS</span>
-      <h4 class="timeline-title">Current Research</h4>
+      <h4 class="timeline-title"><a href="/research/">Current Research</a></h4>
       <p class="timeline-desc">AI-driven vulnerability detection, hardware-level security bypasses, and next-gen offensive tooling.</p>
     </div>
 
