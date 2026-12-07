@@ -4,7 +4,6 @@ description: "Authentication hardening package for Laravel: brute-force protecti
 layout: project
 repo: "https://github.com/ind4skylivey/s1b-passport-guard"
 private: true
-featured: true
 status: active
 section: toolbox
 tags:

@@ -4,7 +4,6 @@ description: Rust forensic CLI for Bun's binary lockfile (bun.lockb). Detects ph
 layout: project
 repo: "https://github.com/ind4skylivey/lockb-xray"
 private: true
-featured: true
 status: active
 section: toolbox
 tags:

@@ -3,7 +3,6 @@ title: "KhepriMaat"
 description: Evidence-first bug bounty automation. Async queue, priority scheduling, SSE event streaming, 30+ secret patterns auto-redacted. Subfinder → HTTPX → Nuclei → SQLMap pipelines. REST API with RBAC.
 layout: project
 repo: "https://github.com/ind4skylivey/kheprimaat"
-featured: true
 status: active
 tags:
   - Rust

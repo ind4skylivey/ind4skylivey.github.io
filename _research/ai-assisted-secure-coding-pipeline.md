@@ -3,6 +3,7 @@ layout: default
 title: "AI-Assisted Secure Coding Pipeline: DevSecOps Integration"
 description: "Embedding local AI models into the development lifecycle to catch vulnerabilities before commit-time."
 permalink: /research/ai-assisted-secure-coding-pipeline/
+date: 2025-12-05
 ---
 
 # AI-Assisted Secure Coding Pipeline

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://ind4skylivey.github.io/sitemap.xml

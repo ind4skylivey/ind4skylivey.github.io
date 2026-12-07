@@ -48,7 +48,10 @@ permalink: /contact/
 
     <!-- Visual / Video -->
     <div class="glass-panel reveal" style="padding: 12px; border-radius: 18px; display: flex; flex-direction: column; justify-content: center; align-items: center; overflow: hidden;">
-      <img src="/assets/media/contact-poster.webp" width="1280" height="720" loading="lazy" decoding="async" alt="Anime-style illustration of Livey in a dark hoodie at a keyboard, next to a glowing padlock shield" style="width: 100%; height: auto; border-radius: 12px; box-shadow: 0 0 20px rgba(255, 0, 85, 0.2);">
+      <video id="contact-video" class="hover-video" muted loop playsinline preload="none" tabindex="0" width="1280" height="722" poster="/assets/media/contact-poster.webp" aria-label="Anime-style illustration of Livey in a dark hoodie at a keyboard, next to a glowing padlock shield" style="width: 100%; height: auto; border-radius: 12px; box-shadow: 0 0 20px rgba(255, 0, 85, 0.2);">
+        <source data-src="/assets/media/contact-loop.webm" type="video/webm">
+        <source data-src="/assets/media/contact-loop.mp4" type="video/mp4">
+      </video>
       <blockquote style="font-style: italic; color: var(--muted); border-left: none; padding: 16px 0 0 0; font-size: 13px;">
         "Every signal carries a story. Reach out — and step into the realm where code, identity, and consciousness intertwine."
       </blockquote>

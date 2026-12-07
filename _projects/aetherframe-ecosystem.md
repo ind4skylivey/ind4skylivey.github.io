@@ -4,7 +4,6 @@ description: "Orchestration platform for offensive security jobs in authorized l
 layout: project
 repo: "https://github.com/ind4skylivey/aetherframe-ecosystem"
 private: true
-featured: true
 status: active
 section: toolbox
 tags:

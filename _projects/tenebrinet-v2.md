@@ -3,7 +3,6 @@ title: "TenebriNET v2"
 description: "Honeypot with SSH, HTTP and FTP traps that capture credentials and payloads. A scikit-learn classifier labels attack types; FastAPI backend, small web dashboard and Docker setup."
 layout: project
 repo: "https://github.com/ind4skylivey/tenebrinet-v2"
-featured: true
 status: active
 section: toolbox
 tags:

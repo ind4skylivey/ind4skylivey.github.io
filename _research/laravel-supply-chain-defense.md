@@ -3,6 +3,7 @@ layout: default
 title: "Laravel Supply-Chain Defense: Protecting the PHP Ecosystem"
 description: "Strategies for hardening PHP/Laravel projects against dependency confusion and trojanized packages in the Composer ecosystem."
 permalink: /research/laravel-supply-chain-defense/
+date: 2025-12-05
 ---
 
 # Laravel Supply-Chain Defense
@@ -97,8 +98,8 @@ permalink: /research/laravel-supply-chain-defense/
 
 ## 4. Architecture of Risk
 
-<div class="card">
-<div style="text-align: center; padding: 20px;">
+<div class="card" markdown="1">
+<div style="text-align: center; padding: 20px;" markdown="1">
 
 ```mermaid
 flowchart TD
@@ -443,7 +444,7 @@ def main():
 
     for pkg in packages:
         name = pkg["name"]
-        scripts = composer.get("scripts", {{}})
+        scripts = composer.get("scripts", {})
         meta = get_packagist_meta(name)
         score, reasons = compute_score(pkg, meta, scripts, policy, project_root)
 

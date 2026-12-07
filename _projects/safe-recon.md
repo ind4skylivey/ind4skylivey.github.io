@@ -4,7 +4,6 @@ description: "Reconnaissance pipeline for authorized assessments: OSINT aggregat
 layout: project
 repo: "https://github.com/ind4skylivey/safe-recon"
 private: true
-featured: true
 status: active
 section: toolbox
 tags:
