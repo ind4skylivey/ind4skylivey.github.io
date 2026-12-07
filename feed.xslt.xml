@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xsl:stylesheet version="1.0"
+  xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
+  xmlns:atom="http://www.w3.org/2005/Atom">
+  <xsl:output method="html" encoding="UTF-8" indent="yes"/>
+
+  <xsl:template match="/">
+    <html lang="en">
+      <head>
+        <meta charset="utf-8"/>
+        <meta name="viewport" content="width=device-width, initial-scale=1"/>
+        <title><xsl:value-of select="atom:feed/atom:title"/> · RSS feed</title>
+        <link rel="preconnect" href="https://fonts.googleapis.com"/>
+        <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;600&amp;display=swap" rel="stylesheet"/>
+        <style>
+          :root {
+            --bg: #190f14;
+            --panel: #25171e;
+            --line: #4a2b35;
+            --text: #f0f0f5;
+            --muted: #b0a0b0;
+            --cyan: #00f2c3;
+            --magenta: #d946ef;
+          }
+          * { box-sizing: border-box; }
+          body {
+            margin: 0;
+            background:
+              radial-gradient(1200px 600px at 80% -10%, rgba(217, 70, 239, 0.12), transparent 60%),
+              radial-gradient(1000px 500px at 10% 110%, rgba(0, 242, 195, 0.10), transparent 60%),
+              var(--bg);
+            color: var(--text);
+            font-family: "IBM Plex Sans", system-ui, sans-serif;
+            line-height: 1.6;
+          }
+          .wrap { max-width: 760px; margin: 0 auto; padding: 48px 24px 64px; }
+          .eyebrow {
+            font-family: "JetBrains Mono", monospace;
+            font-size: 12px;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--cyan);
+            margin: 0 0 8px;
+          }
+          h1 { font-size: 32px; margin: 0 0 8px; }
+          .sub { color: var(--muted); margin: 0 0 24px; }
+          .notice {
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-left: 4px solid var(--magenta);
+            border-radius: 12px;
+            padding: 16px 20px;
+            margin-bottom: 32px;
+          }
+          .notice p { margin: 0 0 8px; font-size: 14px; color: var(--muted); }
+          .notice code {
+            display: block;
+            font-family: "JetBrains Mono", monospace;
+            font-size: 13px;
+            color: var(--cyan);
+            background: rgba(0, 0, 0, 0.35);
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            padding: 8px 12px;
+            overflow-x: auto;
+            user-select: all;
+          }
+          .entries { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; }
+          .card {
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            padding: 20px 24px;
+          }
+          .card time {
+            font-family: "JetBrains Mono", monospace;
+            font-size: 11px;
+            letter-spacing: 0.12em;
+            color: var(--cyan);
+            text-transform: uppercase;
+          }
+          .card h2 { font-size: 19px; margin: 6px 0 8px; }
+          .card h2 a { color: var(--text); text-decoration: none; }
+          .card h2 a:hover { color: var(--magenta); }
+          .summary { color: var(--muted); font-size: 14px; margin: 0 0 12px; }
+          .read {
+            font-family: "JetBrains Mono", monospace;
+            font-size: 12px;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--cyan);
+            text-decoration: none;
+          }
+          .read:hover { color: var(--magenta); }
+          footer {
+            margin-top: 40px;
+            color: var(--muted);
+            font-family: "JetBrains Mono", monospace;
+            font-size: 11px;
+            letter-spacing: 0.1em;
+          }
+        </style>
+      </head>
+      <body>
+        <main class="wrap">
+          <header>
+            <p class="eyebrow">// livey cyberdeck</p>
+            <h1><xsl:value-of select="atom:feed/atom:title"/></h1>
+            <p class="sub"><xsl:value-of select="atom:feed/atom:subtitle"/></p>
+            <div class="notice">
+              <p>This page is an RSS/Atom feed meant for feed readers. To subscribe, copy this URL into your reader:</p>
+              <code><xsl:value-of select="atom:feed/atom:link[@rel='self']/@href"/></code>
+            </div>
+          </header>
+          <ul class="entries">
+            <xsl:for-each select="atom:feed/atom:entry">
+              <li class="card">
+                <time><xsl:value-of select="substring(atom:published, 1, 10)"/></time>
+                <h2>
+                  <a>
+                    <xsl:attribute name="href"><xsl:value-of select="atom:link[@rel='alternate']/@href"/></xsl:attribute>
+                    <xsl:value-of select="atom:title"/>
+                  </a>
+                </h2>
+                <xsl:if test="normalize-space(atom:summary) != '' and normalize-space(atom:summary) != normalize-space(atom:title)">
+                  <p class="summary"><xsl:value-of select="atom:summary"/></p>
+                </xsl:if>
+                <a class="read">
+                  <xsl:attribute name="href"><xsl:value-of select="atom:link[@rel='alternate']/@href"/></xsl:attribute>
+                  Read post →
+                </a>
+              </li>
+            </xsl:for-each>
+          </ul>
+          <footer><xsl:value-of select="atom:feed/atom:title"/> · open intelligence is ethical intelligence.</footer>
+        </main>
+      </body>
+    </html>
+  </xsl:template>
+</xsl:stylesheet>
