@@ -1,5 +1,4 @@
 ---
-layout: default
 title: "AI-Augmented Binary Diffing: LLMs in Reverse Engineering"
 description: "Leveraging Large Language Models to interpret binary differences, detect suspicious functions, and accelerate reverse engineering workflows."
 permalink: /research/ai-augmented-binary-diffing/

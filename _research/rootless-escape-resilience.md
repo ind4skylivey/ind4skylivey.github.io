@@ -1,5 +1,4 @@
 ---
-layout: default
 title: "Rootless Escape Resilience: Testing Container Isolation"
 description: "An in-depth analysis of escape resilience in rootless Podman containers on Arch Linux, featuring threat modeling, stress testing, and hardening."
 permalink: /research/rootless-escape-resilience/

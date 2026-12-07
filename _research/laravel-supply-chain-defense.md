@@ -1,5 +1,4 @@
 ---
-layout: default
 title: "Laravel Supply-Chain Defense: Protecting the PHP Ecosystem"
 description: "Strategies for hardening PHP/Laravel projects against dependency confusion and trojanized packages in the Composer ecosystem."
 permalink: /research/laravel-supply-chain-defense/

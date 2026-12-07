@@ -1,5 +1,4 @@
 ---
-layout: default
 title: "Container-Based HoneyLabs: Deception at Scale"
 description: "Deploying high-interaction honeypots using lightweight containers to study attacker behavior and gather threat intelligence."
 permalink: /research/container-based-honeylabs/
