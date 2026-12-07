@@ -10,7 +10,7 @@
   /* Color: text */
   --text: #f0f0f5;
   --text-muted: #b0a0b0;
-  --text-dim: #8a7a88;
+  --text-dim: #948592;
 
   /* Color: neon accents (rgb triplets for alpha use) */
   --cyan-rgb: 0, 242, 195;
@@ -600,7 +600,7 @@ pre:hover .copy-code-btn {
   font-family: inherit;
 }
 .cmd-input::placeholder {
-  color: rgba(159, 164, 199, 0.4);
+  color: rgba(159, 164, 199, 0.8);
 }
 
 .cmd-results {
