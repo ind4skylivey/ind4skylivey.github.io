@@ -16,10 +16,6 @@ published: false
 <div class="card" style="margin-bottom: 2rem; border-color: rgba(0, 242, 195, 0.3);">
   <div class="tags" style="margin-bottom: 12px;">
     <span class="pill" style="color: #00f2c3; border-color: rgba(0, 242, 195, 0.5);">STATUS: DRAFT</span>
-    <span class="pill">Rust</span>
-    <span class="pill">MITM</span>
-    <span class="pill">Proxy</span>
-    <span class="pill">Vue.js</span>
   </div>
 </div>
 

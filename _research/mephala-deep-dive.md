@@ -16,9 +16,6 @@ published: false
 <div class="card" style="margin-bottom: 2rem; border-color: rgba(0, 242, 195, 0.3);">
   <div class="tags" style="margin-bottom: 12px;">
     <span class="pill" style="color: #00f2c3; border-color: rgba(0, 242, 195, 0.5);">STATUS: DRAFT</span>
-    <span class="pill">Python</span>
-    <span class="pill">Honeypot</span>
-    <span class="pill">ML</span>
   </div>
 </div>
 
