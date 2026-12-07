@@ -21,8 +21,8 @@ permalink: /about/
   <div class="glass-panel reveal" style="padding: 24px 32px; border-radius: 18px; margin-bottom: 40px; display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; justify-content: space-between;">
     <p class="section-sub" style="margin: 0;">Research notes and writing live on the deck.</p>
     <div style="display: flex; gap: 24px;">
-      <a href="/research/" class="hero-inline" style="font-size: 12px;">RESEARCH <span class="cursor"></span></a>
-      <a href="/blog/" class="hero-inline" style="font-size: 12px;">WRITING <span class="cursor"></span></a>
+      <a href="/research/" class="hero-inline" style="font-size: 12px; margin-top: 0;">RESEARCH <span class="cursor"></span></a>
+      <a href="/blog/" class="hero-inline" style="font-size: 12px; margin-top: 0;">WRITING <span class="cursor"></span></a>
     </div>
   </div>
 
