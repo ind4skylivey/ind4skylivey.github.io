@@ -6,9 +6,10 @@
     {% include head.html %}
   </head>
   <body class="bg">
-    <div id="reading-progress"></div>
-    <div class="bg-overlay"></div>
-    <div class="bg-particles"></div>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <div id="reading-progress" aria-hidden="true"></div>
+    <div class="bg-overlay" aria-hidden="true"></div>
+    <div class="bg-particles" aria-hidden="true"></div>
     <div id="boot-sequence" class="boot-sequence">
       <div class="boot-line">Initializing Livey CyberDeck...</div>
       <div class="boot-line">Loading intelligence modules...</div>
@@ -42,7 +43,7 @@
         </nav>
       </div>
     </header>
-    <main class="container main">{% if page.collection == "research" and page.date %}<p class="note-meta">Research · <time datetime="{{ page.date | date: '%Y-%m-%d' }}">{{ page.date | date: "%b %-d, %Y" }}</time></p>{% endif %}{{ content }}</main>
+    <main class="container main" id="main" tabindex="-1">{% if page.collection == "research" and page.date %}<p class="note-meta">Research · <time datetime="{{ page.date | date: '%Y-%m-%d' }}">{{ page.date | date: "%b %-d, %Y" }}</time></p>{% endif %}{{ content }}</main>
     <footer class="site-footer">
       <div class="container footer-grid">
         <div class="footer-brand">
@@ -80,6 +81,7 @@
           <input
             type="text"
             id="cmd-input"
+            aria-label="Type a command"
             placeholder="Type a command..."
             autocomplete="off"
           />

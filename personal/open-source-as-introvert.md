@@ -7,13 +7,13 @@ lead: "I maintain multiple GitHub projects without going to conferences, meetups
 date: "January 27, 2026"
 ---
 
-### Building Open Source as an Introvert, by an Introvert
+## Building Open Source as an Introvert, by an Introvert
 
 Alright, I'm just going to say it. I don't do networking. Like, at all. No conferences, no meetups, no "let's grab coffee" with random people, no cold emails. I know these things work for some people, but the idea of walking into a room full of strangers and making small talk for hours? I'd honestly rather stare at a wall. And somehow I've managed to build open-source projects that people actually use and even contribute to.
 
 This isn't some advice or whatever. It's just me sharing how I do things because I spent way too much time thinking I was doing it wrong since everyone else seems to be at conferences and building their "personal brand" on LinkedIn.
 
-### Stuff I don't do
+## Stuff I don't do
 
 Conferences. I know people swear by them and tell me I'm missing out. But the thought of traveling somewhere, staying in a hotel, being socially "on" for days, it's exhausting just to think about. I've never been to one. I probably never will.
 
@@ -25,7 +25,7 @@ Coffee chats as a "strategy." If I reach out to someone it's because I actually 
 
 Look, I'm not saying any of this is bad. If it works for you, cool. I just spent a long time feeling like I was failing because I wasn't doing what everyone else was. Eventually I realized maybe I'm just playing a different game.
 
-### What I actually do
+## What I actually do
 
 So if I'm not doing all that, what do I do? Mostly just build things and try to make them not suck to use.
 
@@ -60,7 +60,7 @@ I try to write commit messages that are actually useful. Not "update" or "fix st
 This isn't me being pedantic. It's that when I'm looking at git history three months from now trying to remember when something broke, I don't want to be guessing.
 
 
-### The projects speak for themselves
+## The projects speak for themselves
 
 TerminalCoin. CLI for crypto with news and social integrations. Built it because I wanted something specific and nothing like it existed. People found it. Some starred it. A few opened issues. One person sent a PR.
 
@@ -72,7 +72,7 @@ No marketing. No "hey everyone check this out" on Reddit or Hacker News. No Twit
 
 This is slow. You don't get viral growth this way. But I'm okay with that.
 
-### GitHub as networking, sort of
+## GitHub as networking, sort of
 
 I do build relationships, just not in person. Through issues and pull requests.
 

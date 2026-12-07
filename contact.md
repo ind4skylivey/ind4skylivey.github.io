@@ -18,7 +18,7 @@ permalink: /contact/
 
     <!-- Contact Card -->
     <div class="card reveal" style="grid-column: span 2;">
-      <h3 style="color: var(--accent-2);">Direct Comms</h3>
+      <h2 style="color: var(--accent-2);">Direct Comms</h2>
       <p style="margin-bottom: 24px;">
         Step into a space where development, security, and creative engineering blend together.
         Reach out for collaborations, security audits, or just to share ideas.

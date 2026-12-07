@@ -4,6 +4,8 @@ description: "Applying local LLMs to assist code analysis and reverse engineerin
 date: 2025-11-13
 ---
 
+# AI-Assisted Security Pipelines
+
 ## Abstract
 
 This research explores the application of local Large Language Models (LLMs) to enhance security analysis workflows, particularly in code analysis and reverse engineering tasks. By leveraging locally-hosted AI models, security researchers can maintain data privacy while benefiting from AI-assisted analysis capabilities. This document outlines methodologies, use cases, security considerations, and practical implementations for integrating LLMs into security pipelines.

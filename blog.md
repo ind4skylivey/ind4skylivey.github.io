@@ -28,7 +28,7 @@ permalink: /blog/
           {% endif %}
         </div>
 
-        <h3><a href="{{ post.url }}">{{ post.title }}</a></h3>
+        <h2><a href="{{ post.url }}">{{ post.title }}</a></h2>
         <p>{{ post.excerpt | strip_html | truncate: 120 }}</p>
 
         <div style="margin-top: 16px;">

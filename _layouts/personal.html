@@ -10,6 +10,7 @@
     <link rel="stylesheet" href="/assets/css/personal.css">
   </head>
   <body class="personal-body">
+    <a class="skip-link" href="#main">Skip to content</a>
     <div class="personal-sky" aria-hidden="true">
       <div class="sunset-gradient"></div>
       <div class="sunset-halo"></div>
@@ -46,7 +47,7 @@
           <p class="hero-lead">{{ page.lead }}</p>
         {% endif %}
       </section>
-      <main class="personal-content">
+      <main class="personal-content" id="main" tabindex="-1">
         {{ content }}
       </main>
       <footer class="personal-footer">

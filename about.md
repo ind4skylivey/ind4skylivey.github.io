@@ -111,31 +111,31 @@ permalink: /about/
 
     <div class="timeline-item">
       <span class="timeline-date">ORIGINS</span>
-      <h4 class="timeline-title">Security Research & Red Teaming</h4>
+      <h3 class="timeline-title">Security Research & Red Teaming</h3>
       <p class="timeline-desc">Deep dive into offensive security, reverse engineering, malware analysis, and vulnerability research. The foundation of everything that followed.</p>
     </div>
 
     <div class="timeline-item">
       <span class="timeline-date">EVOLUTION</span>
-      <h4 class="timeline-title">Tool Development & Open Source</h4>
+      <h3 class="timeline-title">Tool Development & Open Source</h3>
       <p class="timeline-desc">Building security tools, contributing to the community, and refining the craft. Every repo tells a chapter.</p>
     </div>
 
     <div class="timeline-item">
       <span class="timeline-date">2024 - PRESENT</span>
-      <h4 class="timeline-title">Founder & Operator @ S1B Gr0up</h4>
+      <h3 class="timeline-title">Founder & Operator @ S1B Gr0up</h3>
       <p class="timeline-desc">Founded in 2024. Scaling tooling and operations since 2025. Still exploring beyond the barriers that security allows today.</p>
     </div>
 
     <div class="timeline-item">
       <span class="timeline-date">2026</span>
-      <h4 class="timeline-title">Joined Bitflow</h4>
+      <h3 class="timeline-title">Joined Bitflow</h3>
       <p class="timeline-desc">Joined Bitflow, a software company with over a decade of building custom software, real-time apps, SaaS platforms and mobile apps for businesses. Worked on the Laravel/PHP side, focused on application security: hardening authorization and input validation, triaging dependency and supply-chain findings, and adding quality gates to CI.</p>
     </div>
 
     <div class="timeline-item">
       <span class="timeline-date">ACTIVE FRONTS</span>
-      <h4 class="timeline-title"><a href="/research/">Current Research</a></h4>
+      <h3 class="timeline-title"><a href="/research/">Current Research</a></h3>
       <p class="timeline-desc">AI-driven vulnerability detection, hardware-level security bypasses, and next-gen offensive tooling.</p>
     </div>
 

@@ -8,5 +8,5 @@ permalink: /terminal/
 
 <div class="terminal-wrapper" id="research-terminal">
   <div id="terminal-output"></div>
-  <input id="terminal-input" type="text" placeholder="type a command, e.g. 'help' and press Enter" autocomplete="off" />
+  <input id="terminal-input" type="text" aria-label="Terminal input" placeholder="type a command, e.g. 'help' and press Enter" autocomplete="off" />
 </div>

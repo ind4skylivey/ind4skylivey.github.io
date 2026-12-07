@@ -598,7 +598,6 @@ pre:hover .copy-code-btn {
   color: var(--text);
   font-size: 18px;
   font-family: inherit;
-  outline: none;
 }
 .cmd-input::placeholder {
   color: rgba(159, 164, 199, 0.4);
@@ -2438,4 +2437,55 @@ pre.mermaid {
       linear-gradient(rgba(25, 15, 20, 0.82), rgba(25, 15, 20, 0.88)),
       image-set(url("/assets/media/s1b-synth-bg.webp") type("image/webp"), url("/assets/media/s1b-synth-bg.jpg") type("image/jpeg")) 60% center / cover no-repeat;
   }
+}
+
+/* Visible keyboard focus across the site */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--accent-2);
+  outline-offset: 2px;
+}
+
+/* Skip link: hidden until focused */
+.skip-link {
+  position: absolute;
+  top: -48px;
+  left: 16px;
+  z-index: 1000;
+  padding: 10px 16px;
+  background: var(--panel);
+  color: var(--accent-2);
+  border: 1px solid var(--accent-2);
+  border-radius: 8px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  text-decoration: none;
+  transition: top 0.15s ease;
+}
+.skip-link:focus-visible {
+  top: 12px;
+}
+
+/* h2 mirrors the old h3 rules so the heading-level fixes don't change the visuals */
+.card h2 {
+  margin-top: 0;
+  margin-bottom: 6px;
+  font-size: 18px;
+}
+.briefing-mode .card h2 {
+  font-family: "JetBrains Mono", monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font-size: 14px;
+}
+.tech-stack-section .section-header h2 {
+  margin: 0;
+  display: inline;
+  font-size: 14px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--muted);
 }
