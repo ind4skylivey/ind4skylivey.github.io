@@ -9,7 +9,7 @@
       <head>
         <meta charset="utf-8"/>
         <meta name="viewport" content="width=device-width, initial-scale=1"/>
-        <title><xsl:value-of select="atom:feed/atom:title"/> · RSS feed</title>
+        <title><xsl:value-of select="atom:feed/atom:title"/> · Atom feed</title>
         <link rel="preconnect" href="https://fonts.googleapis.com"/>
         <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;600&amp;display=swap" rel="stylesheet"/>
         <style>
@@ -115,7 +115,10 @@
           <ul class="entries">
             <xsl:for-each select="atom:feed/atom:entry">
               <li class="card">
-                <time><xsl:value-of select="substring(atom:published, 1, 10)"/></time>
+                <time>
+                  <xsl:attribute name="datetime"><xsl:value-of select="atom:published"/></xsl:attribute>
+                  <xsl:value-of select="substring(atom:published, 1, 10)"/>
+                </time>
                 <h2>
                   <a>
                     <xsl:attribute name="href"><xsl:value-of select="atom:link[@rel='alternate']/@href"/></xsl:attribute>
@@ -127,7 +130,8 @@
                 </xsl:if>
                 <a class="read">
                   <xsl:attribute name="href"><xsl:value-of select="atom:link[@rel='alternate']/@href"/></xsl:attribute>
-                  Read post →
+                  <xsl:attribute name="aria-label">Read post: <xsl:value-of select="atom:title"/></xsl:attribute>
+                  Read post <span aria-hidden="true">→</span>
                 </a>
               </li>
             </xsl:for-each>
