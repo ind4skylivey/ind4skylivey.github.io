@@ -274,7 +274,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // --- 7. GLITCH TEXT INITIALIZATION ---
   // Automatically add data-text attribute to card titles for the CSS glitch effect
-  const cardTitles = reduceMotion ? [] : document.querySelectorAll('.card h3 a');
+  const cardTitles = reduceMotion ? [] : document.querySelectorAll('.card :is(h2, h3) a');
   cardTitles.forEach(title => {
     title.parentElement.classList.add('glitch-hover');
     title.parentElement.setAttribute('data-text', title.innerText);
@@ -313,6 +313,13 @@ document.addEventListener('DOMContentLoaded', () => {
       // Reduced motion: never autoplay, the poster stays until an explicit click/tap.
       hoverVideo.addEventListener('click', () => {
         if (hoverVideo.paused) play(); else pause();
+      });
+      // Keyboard: Enter/Space toggle play, same as click/tap.
+      hoverVideo.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          if (hoverVideo.paused) play(); else pause();
+        }
       });
     } else {
       hoverVideo.addEventListener('mouseenter', play);
