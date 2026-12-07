@@ -274,7 +274,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // --- 7. GLITCH TEXT INITIALIZATION ---
   // Automatically add data-text attribute to card titles for the CSS glitch effect
-  const cardTitles = reduceMotion ? [] : document.querySelectorAll('.card h3 a');
+  const cardTitles = reduceMotion ? [] : document.querySelectorAll('.card :is(h2, h3) a');
   cardTitles.forEach(title => {
     title.parentElement.classList.add('glitch-hover');
     title.parentElement.setAttribute('data-text', title.innerText);
@@ -292,7 +292,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // --- 9. CONTACT VIDEO: plays on hover or focus, downloads on first use ---
   const hoverVideo = document.getElementById('contact-video');
-  if (hoverVideo && !reduceMotion) {
+  if (hoverVideo) {
     let loaded = false;
     const load = () => {
       if (loaded) return;
@@ -309,15 +309,29 @@ document.addEventListener('DOMContentLoaded', () => {
     };
     const pause = () => hoverVideo.pause();
 
-    hoverVideo.addEventListener('mouseenter', play);
-    hoverVideo.addEventListener('mouseleave', pause);
-    hoverVideo.addEventListener('focus', play);
-    hoverVideo.addEventListener('blur', pause);
-    // Touch screens have no hover: a tap toggles the loop instead.
-    if (window.matchMedia && window.matchMedia('(hover: none)').matches) {
+    if (reduceMotion) {
+      // Reduced motion: never autoplay, the poster stays until an explicit click/tap.
       hoverVideo.addEventListener('click', () => {
         if (hoverVideo.paused) play(); else pause();
       });
+      // Keyboard: Enter/Space toggle play, same as click/tap.
+      hoverVideo.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          if (hoverVideo.paused) play(); else pause();
+        }
+      });
+    } else {
+      hoverVideo.addEventListener('mouseenter', play);
+      hoverVideo.addEventListener('mouseleave', pause);
+      hoverVideo.addEventListener('focus', play);
+      hoverVideo.addEventListener('blur', pause);
+      // Touch screens have no hover: a tap toggles the loop instead.
+      if (window.matchMedia && window.matchMedia('(hover: none)').matches) {
+        hoverVideo.addEventListener('click', () => {
+          if (hoverVideo.paused) play(); else pause();
+        });
+      }
     }
   }
 

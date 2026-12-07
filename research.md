@@ -19,7 +19,7 @@ permalink: /research/
       <span class="pill" style="border-color: var(--accent-2); color: var(--accent-2);">LOG: {{ r.date | date: "%Y.%m.%d" }}</span>
     </div>
 
-    <h3><a href="{{ r.url }}">{{ r.title }}</a></h3>
+    <h2><a href="{{ r.url }}">{{ r.title }}</a></h2>
     <p>{{ r.description | strip_html | truncate: 120 }}</p>
 
     <div style="margin-top: 16px;">
