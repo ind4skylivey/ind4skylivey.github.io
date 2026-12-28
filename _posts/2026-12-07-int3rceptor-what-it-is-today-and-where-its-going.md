@@ -51,6 +51,6 @@ Starting is easy. Stopping cleanly is where the real engineering is. Cancellatio
 - **The scanner in the UI** — so findings show up without leaving the proxy.
 - **The Pro tier** — premium payload packs and attack strategies behind the extension seam, so the project stays sustainable.
 
-For install and usage, see the [project page](/projects/int3rceptor/). For the CI/CD side of the story, read [Building Int3rceptor: High-Performance CI/CD in Rust](/rust/devops/performance/building-int3rceptor-rust/).
+For install and usage, see the [project page](/projects/int3rceptor/). For why I built my own proxy and what quality looks like under the hood, read [Building Int3rceptor: Why I Built My Own Proxy](/rust/devops/performance/building-int3rceptor-rust/).
 
 The goal underneath all of it: a serious intercepting proxy with a source-available core and a sustainable Pro tier — and because S1B is my team, I want it to be the front door of the ecosystem. The proxy is where all the traffic goes through. I'd rather that door be ours.
