@@ -1,0 +1,392 @@
+/* Live HUD + terminal dock. Loaded after main.css; uses the site palette only. */
+
+/* --- View Transitions: subtle cross-page fade --- */
+@view-transition {
+  navigation: auto;
+}
+::view-transition-old(root) {
+  animation: hud-vt-out 140ms ease both;
+}
+::view-transition-new(root) {
+  animation: hud-vt-in 220ms ease both;
+}
+@keyframes hud-vt-out {
+  to { opacity: 0; }
+}
+@keyframes hud-vt-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* --- Signal field behind content --- */
+#hud-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.55;
+}
+
+/* --- Pointer-reactive spotlight on cards --- */
+.case,
+.home-stat,
+.home-hero {
+  position: relative;
+}
+.hud-spot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  background:
+    radial-gradient(
+      260px circle at var(--mx, 50%) var(--my, 50%),
+      rgba(var(--cyan-rgb), 0.14),
+      rgba(var(--magenta-rgb), 0.06) 45%,
+      transparent 70%
+    );
+}
+.hud-spot:hover::after,
+.hud-spot:focus-within::after {
+  opacity: 1;
+}
+.hud-spot {
+  --mx: 50%;
+  --my: 50%;
+}
+@media (hover: hover) and (pointer: fine) {
+  .hud-spot:hover {
+    border-color: rgba(var(--cyan-rgb), 0.5);
+  }
+  .case.hud-spot:hover {
+    border-color: rgba(var(--acc-rgb), 0.7);
+  }
+}
+
+/* --- Header terminal button --- */
+.nav-term {
+  min-width: 30px;
+  justify-content: center;
+  letter-spacing: 0.02em;
+}
+.nav-term[aria-expanded="true"] {
+  color: var(--cyan);
+  border-color: rgba(var(--cyan-rgb), 0.6);
+  box-shadow: 0 0 10px rgba(var(--cyan-rgb), 0.18);
+}
+.hud-header-tools {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+@media (max-width: 760px) {
+  .hud-header-tools {
+    margin-left: auto;
+  }
+  .site-header .nav {
+    gap: var(--space-3);
+  }
+}
+
+/* --- Route / status telemetry pill --- */
+.hud-telemetry {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: 12px;
+  padding: 2px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  background: rgba(37, 23, 30, 0.6);
+  color: var(--text-dim);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+.hud-telemetry-dot,
+.hud-dock-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--cyan);
+  box-shadow: 0 0 8px rgba(var(--cyan-rgb), 0.8);
+  animation: hud-pulse 2.4s ease-in-out infinite;
+}
+@keyframes hud-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(0.82); }
+}
+.footer-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 0;
+}
+
+/* --- Terminal dock --- */
+.hud-dock {
+  position: fixed;
+  left: 50%;
+  bottom: 0;
+  transform: translate(-50%, 110%);
+  width: min(920px, calc(100% - 24px));
+  max-height: min(62vh, 560px);
+  display: flex;
+  flex-direction: column;
+  z-index: 900;
+  background: rgba(37, 23, 30, 0.88);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(var(--cyan-rgb), 0.35);
+  border-bottom: 0;
+  border-radius: 14px 14px 0 0;
+  box-shadow:
+    0 -18px 60px rgba(0, 0, 0, 0.5),
+    0 0 0 1px rgba(var(--magenta-rgb), 0.12),
+    0 0 28px rgba(var(--cyan-rgb), 0.08);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--text);
+  visibility: hidden;
+  transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0s linear 0.28s;
+}
+.hud-dock::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 14px;
+  right: 14px;
+  height: 2px;
+  background: linear-gradient(90deg, var(--cyan), var(--magenta));
+  opacity: 0.85;
+  border-radius: 2px;
+}
+.hud-dock.is-open {
+  transform: translate(-50%, 0);
+  visibility: visible;
+  transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0s;
+}
+.hud-dock-head {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px 8px;
+  border-bottom: 1px solid var(--line-soft);
+  color: var(--text-muted);
+  font-size: 12px;
+}
+.hud-dock-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.hud-dock-title b {
+  color: var(--cyan);
+  font-weight: 600;
+}
+.hud-dock-title .hud-online {
+  color: var(--text-dim);
+}
+.hud-dock-close {
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--text-muted);
+  border-radius: var(--radius-sm);
+  font: inherit;
+  font-size: 11px;
+  padding: 2px 8px;
+  cursor: pointer;
+}
+.hud-dock-close:hover {
+  color: var(--cyan);
+  border-color: rgba(var(--cyan-rgb), 0.6);
+}
+.hud-dock-hints {
+  flex-shrink: 0;
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px 14px;
+  background: rgba(25, 15, 20, 0.72);
+  border-bottom: 1px solid var(--line-soft);
+}
+.hud-chip {
+  border: 1px solid var(--line);
+  background: rgba(17, 10, 13, 0.5);
+  color: var(--text-muted);
+  border-radius: var(--radius-pill);
+  font: inherit;
+  font-size: 11px;
+  padding: 2px 9px;
+  cursor: pointer;
+}
+.hud-chip:hover,
+.hud-chip:focus-visible {
+  color: var(--cyan);
+  border-color: rgba(var(--cyan-rgb), 0.55);
+}
+.hud-dock-output,
+.hud-term-output {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 8px 14px;
+  line-height: 1.55;
+}
+.hud-dock-output {
+  flex: 1 1 auto;
+  min-height: 140px;
+}
+.hud-line {
+  margin: 2px 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.hud-line a {
+  color: var(--cyan);
+  text-decoration: none;
+  border-bottom: 1px dotted rgba(var(--cyan-rgb), 0.5);
+}
+.hud-line a:hover {
+  color: var(--magenta);
+  border-bottom-color: var(--magenta);
+}
+.hud-cmd {
+  color: var(--cyan);
+}
+.hud-muted {
+  color: var(--text-dim);
+}
+.hud-accent {
+  color: var(--magenta);
+}
+.hud-err {
+  color: #ff6b9a;
+}
+.hud-prompt-line {
+  color: var(--text-muted);
+}
+.hud-prompt-line .hud-sigil {
+  color: var(--magenta);
+}
+.hud-brief {
+  margin: 6px 0 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--cyan);
+  border-radius: var(--radius-md);
+  background: rgba(17, 10, 13, 0.55);
+}
+.hud-brief-kicker {
+  color: var(--text-dim);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.hud-brief-title {
+  color: var(--text);
+  font-weight: 600;
+  margin: 2px 0 4px;
+}
+.hud-brief p {
+  margin: 0 0 6px;
+  color: var(--text-muted);
+  font-family: var(--font-sans);
+  font-size: 13px;
+}
+.hud-input-row {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px 12px;
+  border-top: 1px solid var(--line-soft);
+}
+.hud-input-row label {
+  color: var(--magenta);
+  white-space: nowrap;
+}
+.hud-input-row input {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: 0;
+  outline: none;
+  color: var(--text);
+  font: inherit;
+  caret-color: var(--cyan);
+  padding: 4px 0;
+}
+.hud-input-row input::placeholder {
+  color: var(--text-dim);
+}
+.hud-input-row:focus-within {
+  box-shadow: inset 0 1px 0 rgba(var(--cyan-rgb), 0.35);
+}
+
+/* Full-page terminal shares the engine; give it more room */
+#research-terminal .hud-term-output {
+  max-height: 420px;
+  min-height: 220px;
+  padding: 8px 0;
+}
+#research-terminal .hud-input-row {
+  padding: 8px 0 0;
+  border-top: 1px solid var(--line-soft);
+}
+#research-terminal #terminal-input {
+  margin-top: 0;
+  border: 0;
+  background: transparent;
+  padding: 4px 0;
+}
+
+@media (max-width: 760px) {
+  .hud-dock {
+    width: 100%;
+    max-height: 72vh;
+    border-radius: 14px 14px 0 0;
+    font-size: 12.5px;
+  }
+  .hud-telemetry {
+    margin-left: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
+  }
+  #hud-canvas {
+    display: none;
+  }
+  .hud-dock,
+  .hud-dock.is-open {
+    transition: none;
+  }
+  .hud-spot::after {
+    display: none;
+  }
+  .hud-telemetry-dot,
+  .hud-dock-dot {
+    animation: none;
+  }
+}
+
+/* Mobile: the nav collapses, so a second >_ button sits beside the menu button. */
+.hud-term-mobile { display: none; }
+@media (max-width: 760px) {
+  .hud-term-mobile { display: inline-flex; }
+  .hud-term-desktop { display: none !important; }
+}
