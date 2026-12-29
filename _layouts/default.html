@@ -107,12 +107,12 @@
         pre.className = 'mermaid';
         pre.textContent = code.textContent;
       });
-      mermaid.initialize({ startOnLoad: false, theme: 'dark' });
+      mermaid.initialize({ startOnLoad: false, theme: document.documentElement.getAttribute('data-theme') === 'light' ? 'neutral' : 'dark' });
       mermaid.run({ querySelector: 'pre.mermaid' });
     </script>
     {%- endif %}
     <script src="/assets/js/main.js?v=7"></script>
-    <script src="/assets/js/hud.js?v=2" defer></script>
+    <script src="/assets/js/hud.js?v=4" defer></script>
     <script>
       const prefersReducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 

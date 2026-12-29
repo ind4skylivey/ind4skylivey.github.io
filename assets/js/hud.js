@@ -59,6 +59,38 @@
     fxNotify();
   }
 
+  /* ---------- Color theme (dark by default, light saved as "s1b_theme") ---------- */
+  var THEME_KEY = "s1b_theme";
+  var THEME_CHOICES = ["light", "dark", "toggle"];
+  var themeButtons = [];
+  var themeListeners = [];
+
+  function currentTheme() {
+    return document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
+  }
+
+  function syncThemeButtons() {
+    var theme = currentTheme();
+    themeButtons.forEach(function (btn) {
+      var icon = btn.querySelector(".nav-theme-icon");
+      var label = btn.querySelector(".nav-theme-label");
+      // Show the theme the click will switch to: sun while dark, moon while light.
+      var next = theme === "light" ? "dark" : "light";
+      if (icon) icon.textContent = next === "light" ? "\u2600" : "\u263E";
+      btn.setAttribute("title", next === "light" ? "Switch to light theme" : "Switch to dark theme");
+      btn.setAttribute("aria-label", next === "light" ? "Switch to light theme" : "Switch to dark theme");
+    });
+  }
+
+  function setTheme(theme) {
+    theme = theme === "light" ? "light" : "dark";
+    if (theme === "light") document.documentElement.setAttribute("data-theme", "light");
+    else document.documentElement.removeAttribute("data-theme");
+    try { window.localStorage.setItem(THEME_KEY, theme); } catch (e) {}
+    syncThemeButtons();
+    themeListeners.forEach(function (fn) { fn(theme); });
+  }
+
 
   /* ---------- Site index ---------- */
   var indexPromise = null;
@@ -207,7 +239,7 @@
   }
 
   /* ---------- Commands ---------- */
-  var COMMANDS = ["help", "ls", "open", "cat", "grep", "whoami", "stack", "s1b", "scan", "fx", "clear"];
+  var COMMANDS = ["help", "ls", "open", "cat", "grep", "whoami", "stack", "s1b", "scan", "fx", "theme", "clear"];
   var ALIASES = { projects: "open projects", about: "open about", research: "open research", blog: "open writing", contact: "open contact", home: "open home" };
 
   function createSession(out, input) {
@@ -248,6 +280,7 @@
           ["s1b", "About S1B Gr0up"],
           ["scan", "Session diagnostic"],
           ["fx [low|neon|off]", "Signal field mode (saved in this browser)"],
+          ["theme [light|dark|toggle]", "Site color theme (saved in this browser)"],
           ["clear", "Clear the output"]
         ];
         rows.forEach(function (r) { print(["  ", cmd(pad(r[0], 32)), muted(r[1])]); });
@@ -381,7 +414,7 @@
         print([accent("Session scan")]);
         print([muted(pad("route", 12)), routeLabel(window.location.pathname)]);
         print([muted(pad("viewport", 12)), window.innerWidth + " x " + window.innerHeight]);
-        print([muted(pad("color", 12)), scheme + " (site theme: dark)"]);
+        print([muted(pad("color", 12)), scheme + " (site theme: " + currentTheme() + ")"]);
         print([muted(pad("motion", 12)), motion]);
         needIndex(function (index) {
           var cases = (index.projects || []).filter(function (p) { return p.case_id; }).length;
@@ -408,6 +441,22 @@
         setFxMode(want);
         print([muted("fx "), cmd(want), muted("  ·  engine: " + fxEngine())]);
         if (fx.reduced) print(muted("Reduced motion is on, so the signal field stays off."));
+      },
+      theme: function (args) {
+        if (!args.length) {
+          print([accent("Site theme")]);
+          print([muted(pad("theme", 12)), currentTheme()]);
+          print(muted("Usage: theme light | theme dark | theme toggle"));
+          return;
+        }
+        var want = norm(args[0]);
+        if (THEME_CHOICES.indexOf(want) === -1) {
+          print([{ text: "Unknown theme: " + args[0] + ". Try theme light, theme dark or theme toggle.", cls: "hud-err" }]);
+          return;
+        }
+        if (want === "toggle") want = currentTheme() === "light" ? "dark" : "light";
+        setTheme(want);
+        print([muted("theme "), cmd(currentTheme()), muted("  ·  saved in this browser")]);
       },
       clear: function () {
         while (out.firstChild) out.removeChild(out.firstChild);
@@ -469,6 +518,7 @@
         var pool = first ? COMMANDS.concat(Object.keys(ALIASES)) : candidates(index);
         if (!first && parts[0] && parts[0].toLowerCase() === "ls") pool = ["projects", "research", "writing"];
         if (!first && parts[0] && parts[0].toLowerCase() === "fx") pool = FX_MODES;
+        if (!first && parts[0] && parts[0].toLowerCase() === "theme") pool = THEME_CHOICES;
         var seen = {};
         var matches = pool.filter(function (c) {
           c = String(c).toLowerCase();
@@ -680,14 +730,39 @@
     return btn;
   }
 
+  function makeThemeButton(extraClass) {
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "nav-kbd nav-theme" + (extraClass ? " " + extraClass : "");
+        var icon = document.createElement("span");
+    icon.className = "nav-theme-icon";
+    icon.setAttribute("aria-hidden", "true");
+    var label = document.createElement("span");
+    label.className = "nav-theme-label";
+    label.setAttribute("aria-hidden", "true");
+    btn.appendChild(icon);
+    btn.appendChild(label);
+    btn.addEventListener("click", function () {
+      setTheme(currentTheme() === "light" ? "dark" : "light");
+    });
+    themeButtons.push(btn);
+    return btn;
+  }
+
   function initDock() {
     if (!isDeck) return;
     var nav = document.getElementById("site-nav");
-    if (nav) nav.appendChild(makeTermButton("hud-term-desktop"));
+    if (nav) {
+      nav.appendChild(makeThemeButton("hud-theme-desktop"));
+      nav.appendChild(makeTermButton("hud-term-desktop"));
+    }
     var toggle = document.querySelector(".nav-toggle");
     if (toggle && toggle.parentNode) {
-      toggle.parentNode.insertBefore(makeTermButton("hud-term-mobile"), toggle);
+      var mobileTerm = makeTermButton("hud-term-mobile");
+      toggle.parentNode.insertBefore(mobileTerm, toggle);
+      toggle.parentNode.insertBefore(makeThemeButton("hud-theme-mobile"), mobileTerm);
     }
+    syncThemeButtons();
 
     document.addEventListener("keydown", function (e) {
       if (e.key === "Escape" && dock && dock.classList.contains("is-open") && !paletteOpen()) {
@@ -899,6 +974,8 @@
 
     /* ----- WebGL2 renderer ----- */
     var PALETTE = [[0.0, 0.949, 0.765], [0.851, 0.275, 0.937], [1.0, 0.0, 0.333]];
+    // Deeper teal, magenta and crimson so links stay crisp on the light background.
+    var PALETTE_LIGHT = [[0.0, 0.580, 0.478], [0.729, 0.110, 0.808], [0.882, 0.0, 0.298]];
 
     function compile(gl, type, src) {
       var sh = gl.createShader(type);
@@ -940,9 +1017,14 @@
         "#version 300 es\n" +
         "precision highp float;\n" +
         "in float v_energy; in float v_kind;\n" +
-        "uniform float u_neon;\n" +
+        "uniform float u_neon; uniform float u_light;\n" +
         "out vec4 o;\n" +
         "vec3 palette(float k){\n" +
+        "  if (u_light > 0.5) {\n" +
+        "    if (k > 1.5) return vec3(0.882, 0.0, 0.298);\n" +
+        "    if (k > 0.5) return vec3(0.729, 0.110, 0.808);\n" +
+        "    return vec3(0.0, 0.580, 0.478);\n" +
+        "  }\n" +
         "  if (k > 1.5) return vec3(1.0, 0.0, 0.333);\n" +
         "  if (k > 0.5) return vec3(0.851, 0.275, 0.937);\n" +
         "  return vec3(0.0, 0.949, 0.765);\n" +
@@ -955,7 +1037,8 @@
         "  float core = exp(-d * 16.0);\n" +
         "  float a = glow * mix(0.34, 0.62, u_neon) + core * mix(0.30, 0.55, u_neon);\n" +
         "  a *= 0.8 + min(v_energy, 1.5) * 0.9;\n" +
-        "  vec3 c = mix(palette(v_kind), vec3(1.0), min(v_energy, 1.0) * 0.35);\n" +
+        "  a = min(1.0, a * mix(1.0, 1.35, u_light));\n" +
+        "  vec3 c = mix(palette(v_kind), vec3(1.0), min(v_energy, 1.0) * 0.35 * (1.0 - u_light));\n" +
         "  o = vec4(c * a, a);\n" +
         "}\n");
 
@@ -991,7 +1074,8 @@
         energy: gl.getAttribLocation(pointProg, "a_energy"),
         kind: gl.getAttribLocation(pointProg, "a_kind"),
         dpr: gl.getUniformLocation(pointProg, "u_dpr"),
-        neon: gl.getUniformLocation(pointProg, "u_neon")
+        neon: gl.getUniformLocation(pointProg, "u_neon"),
+        light: gl.getUniformLocation(pointProg, "u_light")
       };
       var lLoc = {
         pos: gl.getAttribLocation(lineProg, "a_pos"),
@@ -1007,6 +1091,8 @@
       function draw() {
         if (lost || !data) return;
         var neon = fx.mode === "neon" ? 1 : 0;
+        var light = currentTheme() === "light";
+        var pal = light ? PALETTE_LIGHT : PALETTE;
         gl.clear(gl.COLOR_BUFFER_BIT);
         var i, o, n = 0;
         for (i = 0; i < COUNT; i++) {
@@ -1032,16 +1118,16 @@
             dist = Math.sqrt(dx * dx + dy * dy);
             if (dist >= 1) continue;
             a = linkA * (1 - dist) * (1 + Math.min(data[oi + 4] + data[oj + 4], 2) * 0.8);
-            col = PALETTE[Math.round(data[oi + 5])] || PALETTE[0];
-            n = pushLine(n, data[oi], data[oi + 1], data[oj], data[oj + 1], col, a);
+            col = pal[Math.round(data[oi + 5])] || pal[0];
+            n = pushLine(n, data[oi], data[oi + 1], data[oj], data[oj + 1], col, light ? Math.min(1, a * 1.6) : a);
           }
           if (pointer.active) {
             dx = (data[oi] - pointer.x) * w;
             dy = (data[oi + 1] - pointer.y) * h;
             dist = Math.sqrt(dx * dx + dy * dy);
             if (dist < 170) {
-              col = PALETTE[Math.round(data[oi + 5])] || PALETTE[0];
-              n = pushLine(n, data[oi], data[oi + 1], pointer.x, pointer.y, col, (neon ? 0.26 : 0.14) * (1 - dist / 170));
+              col = pal[Math.round(data[oi + 5])] || pal[0];
+              n = pushLine(n, data[oi], data[oi + 1], pointer.x, pointer.y, col, (neon ? 0.26 : 0.14) * (1 - dist / 170) * (light ? 1.6 : 1));
             }
           }
         }
@@ -1056,7 +1142,7 @@
             n = pushLine(n,
               pu.x + Math.cos(t0) * radius, pu.y + Math.sin(t0) * radius * (w / Math.max(h, 1)),
               pu.x + Math.cos(t1) * radius, pu.y + Math.sin(t1) * radius * (w / Math.max(h, 1)),
-              j % 2 ? PALETTE[1] : PALETTE[0], ringA);
+              j % 2 ? pal[1] : pal[0], light ? Math.min(1, ringA * 1.4) : ringA);
           }
         }
 
@@ -1074,6 +1160,7 @@
         gl.useProgram(pointProg);
         gl.uniform1f(pLoc.dpr, dpr);
         gl.uniform1f(pLoc.neon, neon);
+        gl.uniform1f(pLoc.light, light ? 1 : 0);
         gl.bindBuffer(gl.ARRAY_BUFFER, pointBuf);
         gl.bufferData(gl.ARRAY_BUFFER, pointData, gl.DYNAMIC_DRAW);
         gl.enableVertexAttribArray(pLoc.pos);
@@ -1107,6 +1194,7 @@
       try { ctx = canvas.getContext("2d"); } catch (err) { ctx = null; }
       if (!ctx) return null;
       var CSS = ["0, 242, 195", "217, 70, 239", "255, 0, 85"];
+      var CSS_LIGHT = ["0, 148, 122", "186, 28, 206", "225, 0, 76"];
       function resize2D() {
         canvas.width = Math.max(1, Math.floor(w * dpr));
         canvas.height = Math.max(1, Math.floor(h * dpr));
@@ -1115,6 +1203,9 @@
       function draw() {
         if (!data) return;
         var neon = fx.mode === "neon";
+        var light = currentTheme() === "light";
+        var css = light ? CSS_LIGHT : CSS;
+        var boost = light ? 1.6 : 1;
         ctx.clearRect(0, 0, w, h);
         var i, j, oi, oj, dx, dy, dist, a;
         var link = neon ? 150 : 120;
@@ -1128,7 +1219,7 @@
             dist = Math.sqrt(dx * dx + dy * dy);
             if (dist < link) {
               a = (neon ? 0.20 : 0.10) * (1 - dist / link);
-              ctx.strokeStyle = "rgba(" + CSS[Math.round(data[oi + 5]) % 3] + "," + a.toFixed(3) + ")";
+              ctx.strokeStyle = "rgba(" + css[Math.round(data[oi + 5]) % 3] + "," + Math.min(1, a * boost).toFixed(3) + ")";
               ctx.lineWidth = 1;
               ctx.beginPath();
               ctx.moveTo(x0, y0);
@@ -1140,7 +1231,7 @@
         for (i = 0; i < pulses.length; i++) {
           var pu = pulses[i];
           var fade = Math.max(0, 1 - pu.age / 2.4);
-          ctx.strokeStyle = "rgba(0, 242, 195," + ((neon ? 0.55 : 0.32) * fade).toFixed(3) + ")";
+          ctx.strokeStyle = "rgba(" + css[0] + "," + Math.min(1, (neon ? 0.55 : 0.32) * fade * (light ? 1.4 : 1)).toFixed(3) + ")";
           ctx.lineWidth = 1.2;
           ctx.beginPath();
           ctx.arc(pu.x * w, pu.y * h, pu.age * 0.55 * w, 0, Math.PI * 2);
@@ -1151,10 +1242,10 @@
           var px = data[oi] * w, py = data[oi + 1] * h;
           var energy = Math.min(data[oi + 4], 1.5);
           var r = (neon ? 7 : 4.5) + energy * (neon ? 9 : 5);
-          var rgb = CSS[Math.round(data[oi + 5]) % 3];
+          var rgb = css[Math.round(data[oi + 5]) % 3];
           var g = ctx.createRadialGradient(px, py, 0, px, py, r);
-          g.addColorStop(0, "rgba(" + rgb + "," + ((neon ? 0.85 : 0.55) * (0.8 + energy * 0.5)).toFixed(3) + ")");
-          g.addColorStop(0.35, "rgba(" + rgb + "," + (neon ? 0.30 : 0.18) + ")");
+          g.addColorStop(0, "rgba(" + rgb + "," + Math.min(1, (neon ? 0.85 : 0.55) * (0.8 + energy * 0.5) * (light ? 1.25 : 1)).toFixed(3) + ")");
+          g.addColorStop(0.35, "rgba(" + rgb + "," + Math.min(1, (neon ? 0.30 : 0.18) * boost).toFixed(3) + ")");
           g.addColorStop(1, "rgba(" + rgb + ",0)");
           ctx.fillStyle = g;
           ctx.beginPath();
@@ -1269,6 +1360,10 @@
       if (fx.mode === "off" || !data) return;
       emitPulse(e.clientX / Math.max(w, 1), e.clientY / Math.max(h, 1));
     }, { passive: true });
+
+    themeListeners.push(function () {
+      if (renderer && !running && fx.mode !== "off" && data) renderer.draw();
+    });
 
     loadWasm().catch(function () {
       wasm = null;

@@ -409,3 +409,67 @@ main,
   .hud-term-mobile { display: inline-flex; }
   .hud-term-desktop { display: none !important; }
 }
+
+/* --- Theme toggle button --- */
+.nav-theme {
+  min-width: 30px;
+  justify-content: center;
+  gap: 5px;
+  letter-spacing: 0.06em;
+}
+.nav-theme-icon {
+  font-size: 14px;
+  line-height: 1;
+}
+.nav-theme-label {
+  display: none;
+}
+.hud-theme-mobile { display: none; }
+@media (max-width: 760px) {
+  .hud-theme-mobile { display: inline-flex; }
+  .hud-theme-desktop { display: none !important; }
+  .hud-theme-mobile .nav-theme-label { display: none; }
+}
+
+/* =========================================================
+   Cyberpunk Light: HUD, dock and telemetry
+   ========================================================= */
+html[data-theme="light"] #hud-canvas {
+  opacity: 0.9;
+}
+html[data-theme="light"] #hud-canvas.fx-neon {
+  opacity: 1;
+}
+
+html[data-theme="light"] .hud-telemetry {
+  background: rgba(255, 255, 255, 0.8);
+  border-color: var(--line);
+  color: var(--text-muted);
+}
+
+html[data-theme="light"] .hud-dock {
+  background: rgba(255, 255, 255, 0.9);
+  border-color: rgba(var(--cyan-rgb), 0.5);
+  box-shadow:
+    0 -14px 44px rgba(72, 40, 96, 0.16),
+    0 0 0 1px rgba(var(--magenta-rgb), 0.18),
+    0 0 24px rgba(var(--cyan-rgb), 0.10);
+  color: var(--text);
+}
+html[data-theme="light"] .hud-dock-hints {
+  background: rgba(247, 243, 252, 0.95);
+}
+html[data-theme="light"] .hud-chip {
+  background: #ffffff;
+  border-color: var(--line);
+  color: var(--text-muted);
+}
+html[data-theme="light"] .hud-brief {
+  background: var(--panel-soft);
+}
+html[data-theme="light"] .hud-err {
+  color: #c2003f;
+}
+html[data-theme="light"] .hud-dock-close {
+  background: #ffffff;
+}
