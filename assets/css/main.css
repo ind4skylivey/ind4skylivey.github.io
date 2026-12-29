@@ -1,11 +1,11 @@
 :root {
   /* Color: surfaces */
-  --bg: #190f14; /* deep burgundy */
-  --bg-deep: #110a0d;
-  --panel: #25171e;
-  --panel-soft: #2d1c25;
-  --line: #4a2b35;
-  --line-soft: rgba(74, 43, 53, 0.5);
+  --bg: #0e0910; /* deep obsidian-plum */
+  --bg-deep: #08050a;
+  --panel: #17101c;
+  --panel-soft: #201627;
+  --line: #3a2640;
+  --line-soft: rgba(74, 48, 82, 0.55);
 
   /* Color: text */
   --text: #f0f0f5;

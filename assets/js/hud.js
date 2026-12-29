@@ -6,6 +6,60 @@
   var finePointer = !!(window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches);
   var isDeck = !!document.querySelector(".site-header");
 
+  var FX_KEY = "s1b_hud_fx";
+  var FX_MODES = ["low", "neon", "off"];
+  var fx = {
+    mode: "low",
+    sim: "loading",
+    renderer: "loading",
+    reduced: reduceMotion,
+    apply: null,
+    listeners: []
+  };
+  try {
+    var savedFx = window.localStorage.getItem(FX_KEY);
+    if (FX_MODES.indexOf(savedFx) !== -1) fx.mode = savedFx;
+  } catch (e) {}
+
+  /* Single source of truth for the footer badge and the scan / fx output. */
+  function fxState() {
+    if (fx.reduced) return "off-reduced";
+    if (fx.mode === "off") return "off";
+    if (fx.sim === "off" || fx.renderer === "off") return "off";
+    if (fx.sim === "loading" || fx.renderer === "loading") return "loading";
+    if (fx.sim === "blood-wasm") return "blood-wasm";
+    return "js";
+  }
+
+  function fxLabel() {
+    var st = fxState();
+    if (st === "off-reduced" || st === "off") return "FX · Off";
+    if (st === "loading") return "";
+    if (st === "blood-wasm") return "WASM · Blood";
+    return "JS · " + (fx.renderer === "webgl2" ? "WebGL2" : "Canvas");
+  }
+
+  function fxEngine() {
+    var st = fxState();
+    var label = fxLabel();
+    if (st === "off-reduced") return label + " (reduced motion)";
+    if (st === "loading") return "loading";
+    if (st === "off") return label;
+    return label + " (" + fx.sim + " · " + fx.renderer + ")";
+  }
+
+  function fxNotify() {
+    fx.listeners.forEach(function (fn) { fn(); });
+  }
+
+  function setFxMode(mode) {
+    fx.mode = mode;
+    try { window.localStorage.setItem(FX_KEY, mode); } catch (e) {}
+    if (fx.apply) fx.apply();
+    fxNotify();
+  }
+
+
   /* ---------- Site index ---------- */
   var indexPromise = null;
   function loadIndex() {
@@ -153,7 +207,7 @@
   }
 
   /* ---------- Commands ---------- */
-  var COMMANDS = ["help", "ls", "open", "cat", "grep", "whoami", "stack", "s1b", "scan", "clear"];
+  var COMMANDS = ["help", "ls", "open", "cat", "grep", "whoami", "stack", "s1b", "scan", "fx", "clear"];
   var ALIASES = { projects: "open projects", about: "open about", research: "open research", blog: "open writing", contact: "open contact", home: "open home" };
 
   function createSession(out, input) {
@@ -193,6 +247,7 @@
           ["stack", "Main stacks"],
           ["s1b", "About S1B Gr0up"],
           ["scan", "Session diagnostic"],
+          ["fx [low|neon|off]", "Signal field mode (saved in this browser)"],
           ["clear", "Clear the output"]
         ];
         rows.forEach(function (r) { print(["  ", cmd(pad(r[0], 32)), muted(r[1])]); });
@@ -332,8 +387,27 @@
           var cases = (index.projects || []).filter(function (p) { return p.case_id; }).length;
           print([muted(pad("index", 12)), cases + " case files · " + (index.projects || []).length + " projects · " + (index.research || []).length + " research notes · " + (index.posts || []).length + " posts"]);
           print([muted(pad("build", 12)), index.generated || "unknown"]);
+          print([muted(pad("fx", 12)), fx.mode]);
+          print([muted(pad("engine", 12)), fxEngine()]);
           print([muted(pad("status", 12)), { text: "ONLINE", cls: "hud-cmd" }]);
         });
+      },
+      fx: function (args) {
+        if (!args.length) {
+          print([accent("Signal field")]);
+          print([muted(pad("mode", 12)), fx.mode]);
+          print([muted(pad("engine", 12)), fxEngine()]);
+          print(muted("Usage: fx low | fx neon | fx off"));
+          return;
+        }
+        var want = norm(args[0]);
+        if (FX_MODES.indexOf(want) === -1) {
+          print([{ text: "Unknown fx mode: " + args[0] + ". Try fx low, fx neon or fx off.", cls: "hud-err" }]);
+          return;
+        }
+        setFxMode(want);
+        print([muted("fx "), cmd(want), muted("  ·  engine: " + fxEngine())]);
+        if (fx.reduced) print(muted("Reduced motion is on, so the signal field stays off."));
       },
       clear: function () {
         while (out.firstChild) out.removeChild(out.firstChild);
@@ -394,6 +468,7 @@
       loadIndex().then(function (index) {
         var pool = first ? COMMANDS.concat(Object.keys(ALIASES)) : candidates(index);
         if (!first && parts[0] && parts[0].toLowerCase() === "ls") pool = ["projects", "research", "writing"];
+        if (!first && parts[0] && parts[0].toLowerCase() === "fx") pool = FX_MODES;
         var seen = {};
         var matches = pool.filter(function (c) {
           c = String(c).toLowerCase();
@@ -643,9 +718,19 @@
     dot.setAttribute("aria-hidden", "true");
     var text = document.createElement("span");
     text.textContent = routeLabel(window.location.pathname) + " · ONLINE";
+    var engine = document.createElement("span");
+    engine.className = "hud-telemetry-engine";
     pill.appendChild(dot);
     pill.appendChild(text);
+    pill.appendChild(engine);
     bottom.appendChild(pill);
+    function refreshEngine() {
+      var label = fxLabel();
+      engine.textContent = label ? "· " + label : "";
+      engine.hidden = !label;
+    }
+    fx.listeners.push(refreshEngine);
+    refreshEngine();
   }
 
   /* ---------- Spotlight ---------- */
@@ -675,114 +760,524 @@
     }, { passive: true });
   }
 
-  /* ---------- Canvas signal field ---------- */
+  /* ---------- Signal field: Blood -> WebAssembly simulation + WebGL2 renderer ---------- */
   function initCanvas() {
-    if (!isDeck || reduceMotion) return;
+    if (!isDeck || reduceMotion) {
+      fx.sim = "off";
+      fx.renderer = "off";
+      fxNotify();
+      return;
+    }
+
     var canvas = document.createElement("canvas");
     canvas.id = "hud-canvas";
     canvas.setAttribute("aria-hidden", "true");
     document.body.insertBefore(canvas, document.body.firstChild);
-    var ctx = canvas.getContext("2d");
-    if (!ctx) return;
-    var nodes = [];
+
+    var COUNT = 180, STRIDE = 6, HEADER = 6;
+    var data = null;          // Float32Array view: header + COUNT * STRIDE
+    var wasm = null;          // Blood exports when available
+    var jsState = null;       // fallback simulation buffer
+    var renderer = null;
     var w = 0, h = 0, dpr = 1;
-    var pointer = { x: -9999, y: -9999 };
-    var rafId = 0;
-    var running = false;
+    var pointer = { x: 0.5, y: 0.5, active: 0 };
+    var rafId = 0, running = false, lastT = 0;
+    var pulses = [];
+
+    function intensity() { return fx.mode === "neon" ? 1.2 : 0.5; }
+
+    /* ----- simulation sources ----- */
+    function readWasm() {
+      var ptr = wasm.ptr() >>> 0;
+      var need = HEADER + COUNT * STRIDE;
+      if (wasm.memory.buffer.byteLength < ptr + need * 4) return false;
+      data = new Float32Array(wasm.memory.buffer, ptr, need);
+      return true;
+    }
+
+    function wrap01(x) {
+      var f = x - Math.floor(x);
+      return f >= 1 ? 0 : f;
+    }
+    function hash01(i, salt) {
+      return wrap01(Math.sin(i * 12.9898 + salt * 78.233) * 43758.547);
+    }
+    function jsInit() {
+      var b = new Float32Array(HEADER + COUNT * STRIDE);
+      b[3] = -1;
+      b[5] = 0.5;
+      for (var i = 0; i < COUNT; i++) {
+        var o = HEADER + i * STRIDE;
+        var k = i % 11;
+        b[o] = hash01(i, 1);
+        b[o + 1] = hash01(i, 2);
+        b[o + 2] = (hash01(i, 3) - 0.5) * 0.02;
+        b[o + 3] = (hash01(i, 4) - 0.5) * 0.02;
+        b[o + 4] = 0;
+        b[o + 5] = k === 0 ? 2 : (i % 3 === 0 ? 1 : 0);
+      }
+      jsState = b;
+      data = b;
+    }
+    function jsStep(dt, mx, my, active, gain) {
+      var b = jsState;
+      dt = Math.max(0, Math.min(0.05, dt));
+      b[0] = b[0] + dt;
+      if (b[0] > 3600) b[0] = 0;
+      b[5] = gain;
+      if (b[3] >= 0) {
+        b[3] += dt;
+        if (b[3] > 2.4) b[3] = -1;
+      }
+      var t = b[0];
+      gain = Math.max(0, Math.min(2, gain));
+      var damp = Math.exp(-1.6 * dt);
+      var age = b[3];
+      var ring = age * 0.55;
+      for (var i = 0; i < COUNT; i++) {
+        var o = HEADER + i * STRIDE;
+        var x = b[o], y = b[o + 1];
+        var fx0 = Math.sin(y * 6.2832 * 1.3 + t * 0.35) + 0.5 * Math.sin((x + y) * 9.0 - t * 0.22);
+        var fy0 = Math.cos(x * 6.2832 * 1.1 - t * 0.30) + 0.5 * Math.cos((x - y) * 8.0 + t * 0.19);
+        var vx = b[o + 2] + fx0 * 0.020 * (0.6 + 0.4 * gain) * dt;
+        var vy = b[o + 3] + fy0 * 0.020 * (0.6 + 0.4 * gain) * dt;
+        var pdx = mx - x, pdy = my - y;
+        var pd = Math.sqrt(pdx * pdx + pdy * pdy);
+        var near = active > 0.5 && pd < 0.26 ? 1 - pd / 0.26 : 0;
+        var safe = pd > 0.0001 ? pd : 0.0001;
+        var nx = pdx / safe, ny = pdy / safe;
+        var pull = Math.max(-1, Math.min(1, (pd - 0.06) * 6));
+        vx += (nx * pull * 0.10 - ny * 0.16) * near * gain * dt;
+        vy += (ny * pull * 0.10 + nx * 0.16) * near * gain * dt;
+        var qx = x - b[1], qy = y - b[2];
+        var qd = Math.sqrt(qx * qx + qy * qy);
+        var band = Math.abs(qd - ring);
+        var hit = age >= 0 && band < 0.07 ? (1 - band / 0.07) * b[4] : 0;
+        var qsafe = qd > 0.0001 ? qd : 0.0001;
+        vx += (qx / qsafe) * hit * 0.25 * dt;
+        vy += (qy / qsafe) * hit * 0.25 * dt;
+        vx = Math.max(-0.35, Math.min(0.35, vx * damp));
+        vy = Math.max(-0.35, Math.min(0.35, vy * damp));
+        b[o] = wrap01(x + vx * dt);
+        b[o + 1] = wrap01(y + vy * dt);
+        b[o + 2] = vx;
+        b[o + 3] = vy;
+        b[o + 4] = Math.max(0, Math.min(1.5, b[o + 4] * Math.exp(-1.3 * dt) + hit * 3.0 * dt + near * 0.25 * dt));
+      }
+    }
+    function jsPulse(px, py) {
+      jsState[1] = Math.max(0, Math.min(1, px));
+      jsState[2] = Math.max(0, Math.min(1, py));
+      jsState[3] = 0;
+      jsState[4] = 1;
+    }
+
+    function stepSim(dt) {
+      if (wasm) {
+        try {
+          wasm.step(dt, pointer.x, pointer.y, pointer.active, intensity());
+          if (!readWasm()) throw new Error("memory");
+          return;
+        } catch (err) {
+          wasm = null;
+          jsInit();
+          fx.sim = "js";
+          fxNotify();
+        }
+      }
+      jsStep(dt, pointer.x, pointer.y, pointer.active, intensity());
+    }
+
+    function emitPulse(px, py) {
+      if (wasm) {
+        try { wasm.pulse(px, py); } catch (err) { wasm = null; }
+      }
+      if (!wasm && jsState) jsPulse(px, py);
+      pulses.push({ x: px, y: py, age: 0 });
+      if (pulses.length > 4) pulses.shift();
+    }
+
+    /* ----- WebGL2 renderer ----- */
+    var PALETTE = [[0.0, 0.949, 0.765], [0.851, 0.275, 0.937], [1.0, 0.0, 0.333]];
+
+    function compile(gl, type, src) {
+      var sh = gl.createShader(type);
+      gl.shaderSource(sh, src);
+      gl.compileShader(sh);
+      if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) return null;
+      return sh;
+    }
+    function program(gl, vs, fs) {
+      var v = compile(gl, gl.VERTEX_SHADER, vs);
+      var f = compile(gl, gl.FRAGMENT_SHADER, fs);
+      if (!v || !f) return null;
+      var p = gl.createProgram();
+      gl.attachShader(p, v);
+      gl.attachShader(p, f);
+      gl.linkProgram(p);
+      if (!gl.getProgramParameter(p, gl.LINK_STATUS)) return null;
+      return p;
+    }
+
+    function createGL() {
+      var gl = null;
+      try {
+        gl = canvas.getContext("webgl2", { alpha: true, antialias: false, premultipliedAlpha: true, powerPreference: "low-power" });
+      } catch (err) { gl = null; }
+      if (!gl) return null;
+
+      var pointProg = program(gl,
+        "#version 300 es\n" +
+        "in vec2 a_pos; in float a_energy; in float a_kind;\n" +
+        "uniform float u_dpr; uniform float u_neon;\n" +
+        "out float v_energy; out float v_kind;\n" +
+        "void main(){\n" +
+        "  gl_Position = vec4(a_pos.x * 2.0 - 1.0, 1.0 - a_pos.y * 2.0, 0.0, 1.0);\n" +
+        "  float base = mix(9.0, 15.0, u_neon);\n" +
+        "  gl_PointSize = (base + a_energy * mix(10.0, 18.0, u_neon)) * u_dpr;\n" +
+        "  v_energy = a_energy; v_kind = a_kind;\n" +
+        "}\n",
+        "#version 300 es\n" +
+        "precision highp float;\n" +
+        "in float v_energy; in float v_kind;\n" +
+        "uniform float u_neon;\n" +
+        "out vec4 o;\n" +
+        "vec3 palette(float k){\n" +
+        "  if (k > 1.5) return vec3(1.0, 0.0, 0.333);\n" +
+        "  if (k > 0.5) return vec3(0.851, 0.275, 0.937);\n" +
+        "  return vec3(0.0, 0.949, 0.765);\n" +
+        "}\n" +
+        "void main(){\n" +
+        "  vec2 p = gl_PointCoord * 2.0 - 1.0;\n" +
+        "  float d = dot(p, p);\n" +
+        "  if (d > 1.0) discard;\n" +
+        "  float glow = exp(-d * 3.4) * (1.0 - d) * (1.0 - d);\n" +
+        "  float core = exp(-d * 16.0);\n" +
+        "  float a = glow * mix(0.34, 0.62, u_neon) + core * mix(0.30, 0.55, u_neon);\n" +
+        "  a *= 0.8 + min(v_energy, 1.5) * 0.9;\n" +
+        "  vec3 c = mix(palette(v_kind), vec3(1.0), min(v_energy, 1.0) * 0.35);\n" +
+        "  o = vec4(c * a, a);\n" +
+        "}\n");
+
+      var lineProg = program(gl,
+        "#version 300 es\n" +
+        "in vec2 a_pos; in vec4 a_col;\n" +
+        "out vec4 v_col;\n" +
+        "void main(){\n" +
+        "  gl_Position = vec4(a_pos.x * 2.0 - 1.0, 1.0 - a_pos.y * 2.0, 0.0, 1.0);\n" +
+        "  v_col = a_col;\n" +
+        "}\n",
+        "#version 300 es\n" +
+        "precision mediump float;\n" +
+        "in vec4 v_col;\n" +
+        "out vec4 o;\n" +
+        "void main(){ o = vec4(v_col.rgb * v_col.a, v_col.a); }\n");
+      if (!pointProg || !lineProg) return null;
+
+      var pointBuf = gl.createBuffer();
+      var lineBuf = gl.createBuffer();
+      var pointData = new Float32Array(COUNT * 4);
+      var lineData = new Float32Array(COUNT * COUNT * 6);
+      var lost = false;
+      canvas.addEventListener("webglcontextlost", function (ev) { ev.preventDefault(); lost = true; });
+
+      gl.disable(gl.DEPTH_TEST);
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+      gl.clearColor(0, 0, 0, 0);
+
+      var pLoc = {
+        pos: gl.getAttribLocation(pointProg, "a_pos"),
+        energy: gl.getAttribLocation(pointProg, "a_energy"),
+        kind: gl.getAttribLocation(pointProg, "a_kind"),
+        dpr: gl.getUniformLocation(pointProg, "u_dpr"),
+        neon: gl.getUniformLocation(pointProg, "u_neon")
+      };
+      var lLoc = {
+        pos: gl.getAttribLocation(lineProg, "a_pos"),
+        col: gl.getAttribLocation(lineProg, "a_col")
+      };
+
+      function resizeGL() {
+        canvas.width = Math.max(1, Math.floor(w * dpr));
+        canvas.height = Math.max(1, Math.floor(h * dpr));
+        gl.viewport(0, 0, canvas.width, canvas.height);
+      }
+
+      function draw() {
+        if (lost || !data) return;
+        var neon = fx.mode === "neon" ? 1 : 0;
+        gl.clear(gl.COLOR_BUFFER_BIT);
+        var i, o, n = 0;
+        for (i = 0; i < COUNT; i++) {
+          o = HEADER + i * STRIDE;
+          pointData[i * 4] = data[o];
+          pointData[i * 4 + 1] = data[o + 1];
+          pointData[i * 4 + 2] = data[o + 4];
+          pointData[i * 4 + 3] = data[o + 5];
+        }
+
+        // Faint links between nearby nodes, plus pointer threads and pulse rings.
+        var linkPx = neon ? 150 : 120;
+        var linkA = neon ? 0.20 : 0.10;
+        var lx = linkPx / Math.max(w, 1), ly = linkPx / Math.max(h, 1);
+        var j, dx, dy, dist, a, col;
+        for (i = 0; i < COUNT; i++) {
+          var oi = HEADER + i * STRIDE;
+          for (j = i + 1; j < COUNT; j++) {
+            var oj = HEADER + j * STRIDE;
+            dx = (data[oi] - data[oj]) / lx;
+            dy = (data[oi + 1] - data[oj + 1]) / ly;
+            if (dx > 1 || dx < -1 || dy > 1 || dy < -1) continue;
+            dist = Math.sqrt(dx * dx + dy * dy);
+            if (dist >= 1) continue;
+            a = linkA * (1 - dist) * (1 + Math.min(data[oi + 4] + data[oj + 4], 2) * 0.8);
+            col = PALETTE[Math.round(data[oi + 5])] || PALETTE[0];
+            n = pushLine(n, data[oi], data[oi + 1], data[oj], data[oj + 1], col, a);
+          }
+          if (pointer.active) {
+            dx = (data[oi] - pointer.x) * w;
+            dy = (data[oi + 1] - pointer.y) * h;
+            dist = Math.sqrt(dx * dx + dy * dy);
+            if (dist < 170) {
+              col = PALETTE[Math.round(data[oi + 5])] || PALETTE[0];
+              n = pushLine(n, data[oi], data[oi + 1], pointer.x, pointer.y, col, (neon ? 0.26 : 0.14) * (1 - dist / 170));
+            }
+          }
+        }
+        for (i = 0; i < pulses.length; i++) {
+          var pu = pulses[i];
+          var radius = pu.age * 0.55;
+          var fade = Math.max(0, 1 - pu.age / 2.4);
+          var segs = 72;
+          var ringA = (neon ? 0.55 : 0.32) * fade;
+          for (j = 0; j < segs; j++) {
+            var t0 = (j / segs) * Math.PI * 2, t1 = ((j + 1) / segs) * Math.PI * 2;
+            n = pushLine(n,
+              pu.x + Math.cos(t0) * radius, pu.y + Math.sin(t0) * radius * (w / Math.max(h, 1)),
+              pu.x + Math.cos(t1) * radius, pu.y + Math.sin(t1) * radius * (w / Math.max(h, 1)),
+              j % 2 ? PALETTE[1] : PALETTE[0], ringA);
+          }
+        }
+
+        if (n > 0) {
+          gl.useProgram(lineProg);
+          gl.bindBuffer(gl.ARRAY_BUFFER, lineBuf);
+          gl.bufferData(gl.ARRAY_BUFFER, lineData.subarray(0, n), gl.DYNAMIC_DRAW);
+          gl.enableVertexAttribArray(lLoc.pos);
+          gl.vertexAttribPointer(lLoc.pos, 2, gl.FLOAT, false, 24, 0);
+          gl.enableVertexAttribArray(lLoc.col);
+          gl.vertexAttribPointer(lLoc.col, 4, gl.FLOAT, false, 24, 8);
+          gl.drawArrays(gl.LINES, 0, n / 6);
+        }
+
+        gl.useProgram(pointProg);
+        gl.uniform1f(pLoc.dpr, dpr);
+        gl.uniform1f(pLoc.neon, neon);
+        gl.bindBuffer(gl.ARRAY_BUFFER, pointBuf);
+        gl.bufferData(gl.ARRAY_BUFFER, pointData, gl.DYNAMIC_DRAW);
+        gl.enableVertexAttribArray(pLoc.pos);
+        gl.vertexAttribPointer(pLoc.pos, 2, gl.FLOAT, false, 16, 0);
+        gl.enableVertexAttribArray(pLoc.energy);
+        gl.vertexAttribPointer(pLoc.energy, 1, gl.FLOAT, false, 16, 8);
+        gl.enableVertexAttribArray(pLoc.kind);
+        gl.vertexAttribPointer(pLoc.kind, 1, gl.FLOAT, false, 16, 12);
+        gl.drawArrays(gl.POINTS, 0, COUNT);
+      }
+
+      function pushLine(n, x0, y0, x1, y1, col, alpha) {
+        if (n + 12 > lineData.length) return n;
+        lineData[n] = x0; lineData[n + 1] = y0;
+        lineData[n + 2] = col[0]; lineData[n + 3] = col[1]; lineData[n + 4] = col[2]; lineData[n + 5] = alpha;
+        lineData[n + 6] = x1; lineData[n + 7] = y1;
+        lineData[n + 8] = col[0]; lineData[n + 9] = col[1]; lineData[n + 10] = col[2]; lineData[n + 11] = alpha;
+        return n + 12;
+      }
+
+      function clear() {
+        gl.clear(gl.COLOR_BUFFER_BIT);
+      }
+
+      return { name: "webgl2", resize: resizeGL, draw: draw, clear: clear };
+    }
+
+    /* ----- Canvas 2D fallback renderer ----- */
+    function create2D() {
+      var ctx = null;
+      try { ctx = canvas.getContext("2d"); } catch (err) { ctx = null; }
+      if (!ctx) return null;
+      var CSS = ["0, 242, 195", "217, 70, 239", "255, 0, 85"];
+      function resize2D() {
+        canvas.width = Math.max(1, Math.floor(w * dpr));
+        canvas.height = Math.max(1, Math.floor(h * dpr));
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      function draw() {
+        if (!data) return;
+        var neon = fx.mode === "neon";
+        ctx.clearRect(0, 0, w, h);
+        var i, j, oi, oj, dx, dy, dist, a;
+        var link = neon ? 150 : 120;
+        for (i = 0; i < COUNT; i++) {
+          oi = HEADER + i * STRIDE;
+          var x0 = data[oi] * w, y0 = data[oi + 1] * h;
+          for (j = i + 1; j < COUNT; j++) {
+            oj = HEADER + j * STRIDE;
+            dx = x0 - data[oj] * w;
+            dy = y0 - data[oj + 1] * h;
+            dist = Math.sqrt(dx * dx + dy * dy);
+            if (dist < link) {
+              a = (neon ? 0.20 : 0.10) * (1 - dist / link);
+              ctx.strokeStyle = "rgba(" + CSS[Math.round(data[oi + 5]) % 3] + "," + a.toFixed(3) + ")";
+              ctx.lineWidth = 1;
+              ctx.beginPath();
+              ctx.moveTo(x0, y0);
+              ctx.lineTo(data[oj] * w, data[oj + 1] * h);
+              ctx.stroke();
+            }
+          }
+        }
+        for (i = 0; i < pulses.length; i++) {
+          var pu = pulses[i];
+          var fade = Math.max(0, 1 - pu.age / 2.4);
+          ctx.strokeStyle = "rgba(0, 242, 195," + ((neon ? 0.55 : 0.32) * fade).toFixed(3) + ")";
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.arc(pu.x * w, pu.y * h, pu.age * 0.55 * w, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        for (i = 0; i < COUNT; i++) {
+          oi = HEADER + i * STRIDE;
+          var px = data[oi] * w, py = data[oi + 1] * h;
+          var energy = Math.min(data[oi + 4], 1.5);
+          var r = (neon ? 7 : 4.5) + energy * (neon ? 9 : 5);
+          var rgb = CSS[Math.round(data[oi + 5]) % 3];
+          var g = ctx.createRadialGradient(px, py, 0, px, py, r);
+          g.addColorStop(0, "rgba(" + rgb + "," + ((neon ? 0.85 : 0.55) * (0.8 + energy * 0.5)).toFixed(3) + ")");
+          g.addColorStop(0.35, "rgba(" + rgb + "," + (neon ? 0.30 : 0.18) + ")");
+          g.addColorStop(1, "rgba(" + rgb + ",0)");
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.arc(px, py, r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      function clear() { ctx.clearRect(0, 0, w, h); }
+      return { name: "canvas2d", resize: resize2D, draw: draw, clear: clear };
+    }
 
     function resize() {
       dpr = Math.min(window.devicePixelRatio || 1, 2);
       w = window.innerWidth;
       h = window.innerHeight;
-      canvas.width = Math.floor(w * dpr);
-      canvas.height = Math.floor(h * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      var count = Math.max(18, Math.min(46, Math.round((w * h) / 38000)));
-      nodes = [];
-      for (var i = 0; i < count; i++) {
-        nodes.push({
-          x: Math.random() * w,
-          y: Math.random() * h,
-          vx: (Math.random() - 0.5) * 0.18,
-          vy: (Math.random() - 0.5) * 0.18,
-          r: Math.random() * 1.2 + 0.6,
-          hue: Math.random() < 0.7 ? "0, 242, 195" : "217, 70, 239",
-          phase: Math.random() * Math.PI * 2
-        });
-      }
+      if (renderer) renderer.resize();
     }
 
     function frame(t) {
       if (!running) return;
-      ctx.clearRect(0, 0, w, h);
-      var i, j, n, m, dx, dy, dist;
-      for (i = 0; i < nodes.length; i++) {
-        n = nodes[i];
-        n.x += n.vx;
-        n.y += n.vy;
-        if (n.x < -10) n.x = w + 10;
-        if (n.x > w + 10) n.x = -10;
-        if (n.y < -10) n.y = h + 10;
-        if (n.y > h + 10) n.y = -10;
+      var dt = lastT ? Math.min(0.05, (t - lastT) / 1000) : 0.016;
+      lastT = t;
+      stepSim(dt);
+      for (var i = pulses.length - 1; i >= 0; i--) {
+        pulses[i].age += dt;
+        if (pulses[i].age > 2.4) pulses.splice(i, 1);
       }
-      for (i = 0; i < nodes.length; i++) {
-        n = nodes[i];
-        for (j = i + 1; j < nodes.length; j++) {
-          m = nodes[j];
-          dx = n.x - m.x;
-          dy = n.y - m.y;
-          dist = Math.sqrt(dx * dx + dy * dy);
-          if (dist < 130) {
-            ctx.strokeStyle = "rgba(0, 242, 195," + (0.10 * (1 - dist / 130)).toFixed(3) + ")";
-            ctx.lineWidth = 1;
-            ctx.beginPath();
-            ctx.moveTo(n.x, n.y);
-            ctx.lineTo(m.x, m.y);
-            ctx.stroke();
-          }
-        }
-        var pdx = n.x - pointer.x;
-        var pdy = n.y - pointer.y;
-        var pd = Math.sqrt(pdx * pdx + pdy * pdy);
-        var near = pd < 180 ? 1 - pd / 180 : 0;
-        var pulse = 0.5 + 0.5 * Math.sin(t / 1400 + n.phase);
-        ctx.fillStyle = "rgba(" + n.hue + "," + (0.28 + near * 0.45 + pulse * 0.08).toFixed(3) + ")";
-        ctx.beginPath();
-        ctx.arc(n.x, n.y, n.r + near * 1.1, 0, Math.PI * 2);
-        ctx.fill();
-        if (near > 0.15) {
-          ctx.strokeStyle = "rgba(" + n.hue + "," + (near * 0.18).toFixed(3) + ")";
-          ctx.beginPath();
-          ctx.moveTo(n.x, n.y);
-          ctx.lineTo(pointer.x, pointer.y);
-          ctx.stroke();
-        }
-      }
+      if (renderer) renderer.draw();
       rafId = window.requestAnimationFrame(frame);
     }
-
     function start() {
-      if (running || document.hidden) return;
+      if (running || document.hidden || fx.mode === "off" || !renderer || !data) return;
       running = true;
+      lastT = 0;
       rafId = window.requestAnimationFrame(frame);
     }
     function stop() {
       running = false;
       if (rafId) window.cancelAnimationFrame(rafId);
+      rafId = 0;
     }
 
+    fx.apply = function () {
+      canvas.classList.toggle("fx-neon", fx.mode === "neon");
+      canvas.classList.toggle("fx-off", fx.mode === "off");
+      if (fx.mode === "off") {
+        stop();
+        if (renderer) renderer.clear();
+      } else {
+        start();
+      }
+    };
+
+    function loadWasm() {
+      if (typeof WebAssembly === "undefined" || typeof fetch !== "function") return Promise.reject(new Error("no wasm"));
+      return fetch("/assets/wasm/signal_field.wasm", { credentials: "same-origin" }).then(function (res) {
+        if (!res.ok) throw new Error("wasm " + res.status);
+        var fallback = function () {
+          return res.arrayBuffer().then(function (buf) { return WebAssembly.instantiate(buf, {}); });
+        };
+        if (typeof WebAssembly.instantiateStreaming === "function") {
+          return WebAssembly.instantiateStreaming(res.clone(), {}).catch(fallback);
+        }
+        return fallback();
+      }).then(function (result) {
+        var inst = result.instance || result;
+        var ex = inst.exports;
+        if (ex.__wasm_call_ctors) ex.__wasm_call_ctors();
+        if (!ex.init || !ex.step || !ex.pulse || !ex.ptr || !ex.count || !ex.memory) throw new Error("exports");
+        ex.init();
+        wasm = ex;
+        COUNT = ex.count() >>> 0;
+        if (ex.stride) STRIDE = ex.stride() >>> 0;
+        if (ex.header) HEADER = ex.header() >>> 0;
+        if (!readWasm()) throw new Error("memory");
+        fx.sim = "blood-wasm";
+      });
+    }
+
+    renderer = createGL();
+    if (!renderer) {
+      // A canvas that already owns a WebGL2 context cannot hand out a 2D context,
+      // so swap in a fresh canvas before falling back to Canvas 2D.
+      var fresh = canvas.cloneNode(false);
+      canvas.replaceWith(fresh);
+      canvas = fresh;
+      renderer = create2D();
+    }
+    if (!renderer) {
+      fx.sim = "off";
+      fx.renderer = "off";
+      canvas.remove();
+      fxNotify();
+      return;
+    }
+    fx.renderer = renderer.name;
     resize();
-    start();
     window.addEventListener("resize", resize);
     document.addEventListener("visibilitychange", function () {
       if (document.hidden) stop(); else start();
     });
     if (finePointer) {
       window.addEventListener("pointermove", function (e) {
-        pointer.x = e.clientX;
-        pointer.y = e.clientY;
+        pointer.x = e.clientX / Math.max(w, 1);
+        pointer.y = e.clientY / Math.max(h, 1);
+        pointer.active = 1;
       }, { passive: true });
+      document.addEventListener("pointerleave", function () { pointer.active = 0; });
     }
+    window.addEventListener("pointerdown", function (e) {
+      if (e.button !== 0) return;
+      if (fx.mode === "off" || !data) return;
+      emitPulse(e.clientX / Math.max(w, 1), e.clientY / Math.max(h, 1));
+    }, { passive: true });
+
+    loadWasm().catch(function () {
+      wasm = null;
+      jsInit();
+      fx.sim = "js";
+    }).then(function () {
+      fxNotify();
+      fx.apply();
+    });
   }
 
   function boot() {

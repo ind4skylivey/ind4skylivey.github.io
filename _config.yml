@@ -28,6 +28,7 @@ exclude:
   - vendor
   - Gemfile
   - Gemfile.lock
+  - wasm
 # Trigger rebuild
 
 twitter:

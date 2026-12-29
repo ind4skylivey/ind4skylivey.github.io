@@ -1,0 +1,246 @@
+namespace signal_field
+
+// Linear memory layout (wasm32), all f32:
+//   BASE + 0 .. HEADER-1 : header  [time, pulse_x, pulse_y, pulse_age, pulse_strength, intensity]
+//   BASE + HEADER ...    : COUNT particles, STRIDE floats each [x, y, vx, vy, energy, kind]
+// The stack starts at 1 MiB and grows down, so BASE = 64 KiB is safe for this small buffer.
+const BASE: u64 = 65536
+const HEADER: u64 = 6
+const STRIDE: u64 = 6
+const COUNT: u64 = 180
+
+const PULSE_SPEED: f32 = 0.55f32
+const PULSE_LIFE: f32 = 2.4f32
+
+fn wrap01(x: f32) -> f32 {
+    let f = std.f32.fract(x)
+    if f < 0.0f32 { f + 1.0f32 } else { if f >= 1.0f32 { f - 1.0f32 } else { f } }
+}
+
+fn hash01(i: u64, salt: f32) -> f32 {
+    wrap01(std.f32.sin(i.to_f32() * 12.9898f32 + salt * 78.233f32) * 43758.547f32)
+}
+
+// ---------- Pure simulation over a local buffer (shared by the wasm exports and the tests) ----------
+
+pub fn seed(mut b: Vec<f32>) {
+    b.clear()
+    for _h in 0..HEADER { b.push(0.0f32) }
+    b[3] = 0.0f32 - 1.0f32
+    b[5] = 0.5f32
+    for i in 0..COUNT {
+        let k = i % 11
+        let kind = if k == 0 { 2.0f32 } else { if i % 3 == 0 { 1.0f32 } else { 0.0f32 } }
+        b.push(hash01(i, 1.0f32))
+        b.push(hash01(i, 2.0f32))
+        b.push((hash01(i, 3.0f32) - 0.5f32) * 0.02f32)
+        b.push((hash01(i, 4.0f32) - 0.5f32) * 0.02f32)
+        b.push(0.0f32)
+        b.push(kind)
+    }
+}
+
+fn flow(mut b: Vec<f32>, dt: f32, mx: f32, my: f32, active: f32, intensity: f32) {
+    let t = b[0]
+    let gain = std.f32.clamp(intensity, 0.0f32, 2.0f32)
+    let damp = std.f32.exp(0.0f32 - 1.6f32 * dt)
+    let age = b[3]
+    let ring = age * PULSE_SPEED
+    for i in 0..COUNT {
+        let o = HEADER + i * STRIDE
+        let x = b[o]
+        let y = b[o + 1]
+        let vx0 = b[o + 2]
+        let vy0 = b[o + 3]
+        let e0 = b[o + 4]
+
+        // Organic drift: a smooth curl-like flow field driven by time.
+        let fx = std.f32.sin(y * 6.2832f32 * 1.3f32 + t * 0.35f32) + 0.5f32 * std.f32.sin((x + y) * 9.0f32 - t * 0.22f32)
+        let fy = std.f32.cos(x * 6.2832f32 * 1.1f32 - t * 0.30f32) + 0.5f32 * std.f32.cos((x - y) * 8.0f32 + t * 0.19f32)
+        let vx1 = vx0 + fx * 0.020f32 * (0.6f32 + 0.4f32 * gain) * dt
+        let vy1 = vy0 + fy * 0.020f32 * (0.6f32 + 0.4f32 * gain) * dt
+
+        // Pointer: gentle swirl around the cursor with a soft pull that fades near its centre.
+        let pdx = mx - x
+        let pdy = my - y
+        let pd = std.f32.hypot(pdx, pdy)
+        let near = if active > 0.5f32 && pd < 0.26f32 { 1.0f32 - pd / 0.26f32 } else { 0.0f32 }
+        let safe = if pd > 0.0001f32 { pd } else { 0.0001f32 }
+        let nx = pdx / safe
+        let ny = pdy / safe
+        let pull = std.f32.clamp((pd - 0.06f32) * 6.0f32, 0.0f32 - 1.0f32, 1.0f32)
+        let vx2 = vx1 + (nx * pull * 0.10f32 - ny * 0.16f32) * near * gain * dt
+        let vy2 = vy1 + (ny * pull * 0.10f32 + nx * 0.16f32) * near * gain * dt
+
+        // Click pulse: particles riding the expanding ring gain energy and get pushed outward.
+        let qx = x - b[1]
+        let qy = y - b[2]
+        let qd = std.f32.hypot(qx, qy)
+        let band = std.f32.abs(qd - ring)
+        let hit = if age >= 0.0f32 && band < 0.07f32 { (1.0f32 - band / 0.07f32) * b[4] } else { 0.0f32 }
+        let qsafe = if qd > 0.0001f32 { qd } else { 0.0001f32 }
+        let vx3 = vx2 + (qx / qsafe) * hit * 0.25f32 * dt
+        let vy3 = vy2 + (qy / qsafe) * hit * 0.25f32 * dt
+
+        let vx = std.f32.clamp(vx3 * damp, 0.0f32 - 0.35f32, 0.35f32)
+        let vy = std.f32.clamp(vy3 * damp, 0.0f32 - 0.35f32, 0.35f32)
+        let energy = std.f32.clamp(e0 * std.f32.exp(0.0f32 - 1.3f32 * dt) + hit * 3.0f32 * dt + near * 0.25f32 * dt, 0.0f32, 1.5f32)
+
+        b[o] = wrap01(x + vx * dt)
+        b[o + 1] = wrap01(y + vy * dt)
+        b[o + 2] = vx
+        b[o + 3] = vy
+        b[o + 4] = energy
+    }
+}
+
+pub fn advance(mut b: Vec<f32>, dt_in: f32, mx: f32, my: f32, active: f32, intensity: f32) {
+    let dt = std.f32.clamp(dt_in, 0.0f32, 0.05f32)
+    b[0] = b[0] + dt
+    if b[0] > 3600.0f32 { b[0] = 0.0f32 }
+    b[5] = intensity
+    if b[3] >= 0.0f32 {
+        b[3] = b[3] + dt
+        if b[3] > PULSE_LIFE { b[3] = 0.0f32 - 1.0f32 }
+    }
+    flow(mut b, dt, mx, my, active, intensity)
+}
+
+pub fn emit_pulse(mut b: Vec<f32>, px: f32, py: f32) {
+    b[1] = std.f32.clamp(px, 0.0f32, 1.0f32)
+    b[2] = std.f32.clamp(py, 0.0f32, 1.0f32)
+    b[3] = 0.0f32
+    b[4] = 1.0f32
+}
+
+// ---------- wasm exports over the fixed linear-memory buffer ----------
+
+fn mem() -> std.ffi.MutPtr<f32> needs { std.Unsafe } {
+    std.ffi.MutPtr.from_raw<f32>(BASE)
+}
+
+fn load() -> Vec<f32> needs { std.Unsafe } {
+    let p = mem()
+    let b = Vec.with_capacity<f32>(HEADER + COUNT * STRIDE)
+    for i in 0..(HEADER + COUNT * STRIDE) { b.push(p.read_at(i)) }
+    b
+}
+
+fn store(b: Vec<f32>) needs { std.Unsafe } {
+    let p = mem()
+    for i in 0..b.len() { p.write_at(i, b[i]) }
+}
+
+@export("init") pub fn init() {
+    provide { std.Unsafe } {
+        let b = Vec.new<f32>()
+        seed(mut b)
+        store(b)
+    }
+}
+
+@export("step") pub fn step(dt: f32, mx: f32, my: f32, active: f32, intensity: f32) {
+    provide { std.Unsafe } {
+        let b = load()
+        advance(mut b, dt, mx, my, active, intensity)
+        store(b)
+    }
+}
+
+@export("pulse") pub fn pulse(px: f32, py: f32) {
+    provide { std.Unsafe } {
+        let b = load()
+        emit_pulse(mut b, px, py)
+        store(b)
+    }
+}
+
+@export("ptr") pub fn ptr() -> u32 { BASE.to_u32() }
+@export("count") pub fn count() -> u32 { COUNT.to_u32() }
+@export("stride") pub fn stride() -> u32 { STRIDE.to_u32() }
+@export("header") pub fn header() -> u32 { HEADER.to_u32() }
+
+// ---------- tests ----------
+
+fn all_valid(b: Vec<f32>) -> bool {
+    for i in 0..COUNT {
+        let o = HEADER + i * STRIDE
+        for k in 0..5 {
+            let v = b[o + k]
+            if std.f32.is_nan(v) || !std.f32.is_finite(v) { return false }
+        }
+        if b[o] < 0.0f32 || b[o] >= 1.0f32 { return false }
+        if b[o + 1] < 0.0f32 || b[o + 1] >= 1.0f32 { return false }
+    }
+    true
+}
+
+test "wrap keeps values inside [0, 1)" {
+    assert wrap01(0.25f32) == 0.25f32
+    assert wrap01(1.25f32) == 0.25f32
+    let n = wrap01(0.0f32 - 0.25f32)
+    assert n > 0.749f32 && n < 0.751f32
+}
+
+test "seed places every particle inside the unit square" {
+    let b = Vec.new<f32>()
+    seed(mut b)
+    assert b.len() == HEADER + COUNT * STRIDE
+    assert all_valid(b)
+    assert b[3] < 0.0f32
+}
+
+test "seed uses all three kinds" {
+    let b = Vec.new<f32>()
+    seed(mut b)
+    let cyan: u64 = 0
+    let magenta: u64 = 0
+    let red: u64 = 0
+    for i in 0..COUNT {
+        let k = b[HEADER + i * STRIDE + 5]
+        if k == 2.0f32 { red = red + 1 } else { if k == 1.0f32 { magenta = magenta + 1 } else { cyan = cyan + 1 } }
+    }
+    assert cyan > 0 && magenta > 0 && red > 0
+}
+
+test "long runs with pointer stay finite and inside [0, 1)" {
+    let b = Vec.new<f32>()
+    seed(mut b)
+    for s in 0..1200 {
+        let mx = wrap01(s.to_f32() * 0.013f32)
+        advance(mut b, 0.016f32, mx, 0.5f32, 1.0f32, 1.2f32)
+    }
+    assert all_valid(b)
+}
+
+test "particles actually drift" {
+    let b = Vec.new<f32>()
+    seed(mut b)
+    let x0 = b[HEADER]
+    let y0 = b[HEADER + 1]
+    for _s in 0..120 { advance(mut b, 0.016f32, 0.0f32, 0.0f32, 0.0f32, 0.5f32) }
+    assert b[HEADER] != x0 || b[HEADER + 1] != y0
+}
+
+test "pulse energises nearby particles and then expires" {
+    let b = Vec.new<f32>()
+    seed(mut b)
+    // Put one particle right where the ring will pass.
+    b[HEADER] = 0.5f32
+    b[HEADER + 1] = 0.5f32
+    emit_pulse(mut b, 0.5f32, 0.5f32)
+    assert b[3] == 0.0f32
+    for _s in 0..20 { advance(mut b, 0.016f32, 0.0f32, 0.0f32, 0.0f32, 1.0f32) }
+    assert b[HEADER + 4] > 0.0f32
+    for _s in 0..200 { advance(mut b, 0.016f32, 0.0f32, 0.0f32, 0.0f32, 1.0f32) }
+    assert b[3] < 0.0f32
+    assert all_valid(b)
+}
+
+test "huge dt is clamped" {
+    let b = Vec.new<f32>()
+    seed(mut b)
+    advance(mut b, 100.0f32, 0.5f32, 0.5f32, 1.0f32, 1.0f32)
+    assert b[0] <= 0.0501f32
+    assert all_valid(b)
+}
