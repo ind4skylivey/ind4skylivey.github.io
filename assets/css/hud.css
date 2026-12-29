@@ -473,3 +473,412 @@ html[data-theme="light"] .hud-err {
 html[data-theme="light"] .hud-dock-close {
   background: #ffffff;
 }
+
+/* ---------- Live Wiretap (home, simulated lab traffic) ---------- */
+.wiretap {
+  position: relative;
+  margin: calc(var(--space-7) * -1 + var(--space-5)) 0 var(--space-7);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  font-family: var(--font-mono);
+}
+.wiretap::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--cyan), var(--magenta) 55%, var(--red));
+  opacity: 0.85;
+}
+.wiretap-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  padding: 14px 18px 10px;
+}
+.wiretap-id {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.wiretap-title {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--text);
+}
+.wiretap-badge {
+  padding: 2px 8px;
+  border: 1px solid rgba(var(--cyan-rgb), 0.45);
+  border-radius: var(--radius-pill);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: var(--cyan);
+  white-space: nowrap;
+}
+.wiretap-pulse {
+  position: relative;
+  flex: 0 0 8px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--cyan);
+  box-shadow: 0 0 8px rgba(var(--cyan-rgb), 0.8);
+}
+.wiretap-pulse::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 1px solid var(--cyan);
+  animation: wiretap-ping 1.8s ease-out infinite;
+}
+.wiretap[data-state="paused"] .wiretap-pulse,
+.wiretap[data-state="static"] .wiretap-pulse {
+  background: var(--text-dim);
+  box-shadow: none;
+}
+.wiretap[data-state="paused"] .wiretap-pulse::after,
+.wiretap[data-state="static"] .wiretap-pulse::after {
+  animation: none;
+  opacity: 0;
+}
+@keyframes wiretap-ping {
+  0% { transform: scale(0.6); opacity: 0.9; }
+  100% { transform: scale(1.8); opacity: 0; }
+}
+.wiretap-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.wiretap-btn {
+  appearance: none;
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--panel-soft);
+  color: var(--text-muted);
+  font: 600 11px/1.4 var(--font-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s, background 0.15s;
+}
+.wiretap-btn:hover {
+  color: var(--text);
+  border-color: rgba(var(--cyan-rgb), 0.6);
+}
+.wiretap-btn[aria-pressed="true"] {
+  color: var(--cyan);
+  border-color: rgba(var(--cyan-rgb), 0.55);
+  background: rgba(var(--cyan-rgb), 0.08);
+}
+.wiretap-btn--burst {
+  color: var(--magenta);
+  border-color: rgba(var(--magenta-rgb), 0.45);
+}
+.wiretap-btn--burst:hover {
+  border-color: var(--magenta);
+  color: var(--magenta);
+}
+.wiretap-btn:focus-visible,
+.wiretap-row:focus-visible,
+.wiretap-inspect a:focus-visible,
+.wiretap-inspect-close:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 2px;
+}
+.wiretap-seg {
+  display: inline-flex;
+}
+.wiretap-seg .wiretap-btn {
+  border-radius: 0;
+}
+.wiretap-seg .wiretap-btn:first-child {
+  border-radius: var(--radius-sm) 0 0 var(--radius-sm);
+}
+.wiretap-seg .wiretap-btn:last-child {
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  margin-left: -1px;
+}
+.wiretap-hint {
+  font-size: 11px;
+  color: var(--text-dim);
+  white-space: nowrap;
+}
+.wiretap-hint code {
+  padding: 0 4px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: transparent;
+  color: var(--cyan);
+  font-size: 11px;
+}
+.wiretap-scope-wrap {
+  position: relative;
+  margin: 0 18px;
+  height: 36px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-sm);
+  background:
+    linear-gradient(var(--line-soft) 1px, transparent 1px) 0 50% / 100% 1px no-repeat,
+    var(--bg-deep);
+  overflow: hidden;
+}
+.wiretap-scope {
+  display: block;
+  width: 100%;
+  height: 36px;
+}
+.wiretap-scope-label {
+  position: absolute;
+  top: 3px;
+  right: 6px;
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  pointer-events: none;
+}
+.wiretap-rows {
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--line-soft);
+}
+.wiretap-item {
+  border-bottom: 1px solid var(--line-soft);
+}
+.wiretap-row {
+  display: grid;
+  grid-template-columns: 44px 48px minmax(0, 1fr) 40px 58px 168px;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 7px 18px;
+  border: 0;
+  border-left: 2px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+  font: 400 12px/1.5 var(--font-mono);
+  text-align: left;
+  cursor: pointer;
+}
+.wiretap-row:hover {
+  background: rgba(var(--cyan-rgb), 0.05);
+  color: var(--text);
+}
+.wiretap-row[aria-expanded="true"] {
+  background: rgba(var(--magenta-rgb), 0.07);
+  border-left-color: var(--magenta);
+  color: var(--text);
+}
+.wiretap-row.is-new {
+  animation: wiretap-in 0.45s ease-out;
+}
+@keyframes wiretap-in {
+  from { opacity: 0; transform: translateY(-4px); background: rgba(var(--cyan-rgb), 0.12); }
+  to { opacity: 1; transform: none; }
+}
+.wiretap-id-cell { color: var(--text-dim); }
+.wiretap-method { font-weight: 700; color: var(--cyan); }
+.wiretap-method[data-m="POST"] { color: var(--magenta); }
+.wiretap-method[data-m="PUT"] { color: var(--purple); }
+.wiretap-method[data-m="WS"] { color: var(--text); }
+.wiretap-path {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text);
+}
+.wiretap-status { font-weight: 600; }
+.wiretap-status[data-s^="2"],
+.wiretap-status[data-s^="1"] { color: var(--cyan); }
+.wiretap-status[data-s^="4"] { color: var(--magenta); }
+.wiretap-status[data-s^="5"] { color: var(--red); }
+.wiretap-ms {
+  text-align: right;
+  color: var(--text-dim);
+  white-space: nowrap;
+}
+.wiretap-pill {
+  justify-self: start;
+  max-width: 100%;
+  padding: 1px 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  font-size: 10.5px;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.wiretap-pill[data-level="ok"] {
+  color: var(--cyan);
+  border-color: rgba(var(--cyan-rgb), 0.4);
+  background: rgba(var(--cyan-rgb), 0.06);
+}
+.wiretap-pill[data-level="warn"] {
+  color: var(--magenta);
+  border-color: rgba(var(--magenta-rgb), 0.45);
+  background: rgba(var(--magenta-rgb), 0.07);
+}
+.wiretap-pill[data-level="alert"] {
+  color: var(--red);
+  border-color: rgba(var(--red-rgb), 0.5);
+  background: rgba(var(--red-rgb), 0.08);
+}
+.wiretap-pill[data-level="ws"] {
+  color: var(--purple);
+  border-color: rgba(var(--purple-rgb), 0.45);
+  background: rgba(var(--purple-rgb), 0.07);
+}
+.wiretap-empty {
+  padding: 14px 18px;
+  font-size: 12px;
+  color: var(--text-dim);
+}
+.wiretap-inspect {
+  padding: 14px 18px 16px;
+  border-top: 1px solid var(--line);
+  background: var(--panel-soft);
+}
+.wiretap-inspect-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.wiretap-inspect-title {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--text);
+  min-width: 0;
+}
+.wiretap-inspect-title b {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.wiretap-inspect-close {
+  appearance: none;
+  flex: 0 0 auto;
+  padding: 2px 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-muted);
+  font: 600 11px/1.5 var(--font-mono);
+  cursor: pointer;
+}
+.wiretap-inspect-close:hover { color: var(--text); border-color: var(--text-dim); }
+.wiretap-heads {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 16px;
+}
+.wiretap-heads h3,
+.wiretap-finding h3 {
+  margin: 0 0 4px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+.wiretap-heads pre {
+  margin: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-sm);
+  background: var(--bg-deep);
+  color: var(--text-muted);
+  font: 400 11.5px/1.55 var(--font-mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.wiretap-finding {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-left: 2px solid var(--cyan);
+  background: rgba(var(--cyan-rgb), 0.05);
+  font-family: var(--font-sans);
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+.wiretap-finding[data-level="warn"] { border-left-color: var(--magenta); background: rgba(var(--magenta-rgb), 0.05); }
+.wiretap-finding[data-level="alert"] { border-left-color: var(--red); background: rgba(var(--red-rgb), 0.05); }
+.wiretap-finding[data-level="ws"] { border-left-color: var(--purple); background: rgba(var(--purple-rgb), 0.05); }
+.wiretap-finding p { margin: 0 0 4px; }
+.wiretap-finding p:last-child { margin-bottom: 0; }
+.wiretap-finding strong { color: var(--text); font-weight: 600; }
+.wiretap-finding a {
+  display: inline-block;
+  margin-top: 4px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--cyan);
+}
+.wiretap-foot {
+  margin: 0;
+  padding: 8px 18px 10px;
+  font-size: 10.5px;
+  color: var(--text-dim);
+}
+
+@media (max-width: 720px) {
+  .wiretap-row {
+    grid-template-columns: 38px 44px minmax(0, 1fr) 36px 52px;
+    gap: 8px;
+    padding: 7px 12px 8px;
+  }
+  .wiretap-pill {
+    grid-column: 3 / -1;
+    margin-top: 1px;
+  }
+  .wiretap-head { padding: 12px 12px 10px; }
+  .wiretap-scope-wrap { margin: 0 12px; }
+  .wiretap-inspect { padding: 12px; }
+  .wiretap-foot { padding: 8px 12px 10px; }
+  .wiretap-heads { grid-template-columns: 1fr; }
+}
+@media (max-width: 420px) {
+  .wiretap-hint { display: none; }
+  .wiretap-row { font-size: 11.5px; }
+}
+
+html[data-theme="light"] .wiretap {
+  background: var(--panel);
+  border-color: var(--line);
+  box-shadow: 0 6px 20px rgba(72, 40, 96, 0.10);
+}
+html[data-theme="light"] .wiretap-scope-wrap,
+html[data-theme="light"] .wiretap-heads pre {
+  background: #f3eef8;
+}
+html[data-theme="light"] .wiretap-btn {
+  background: var(--panel-soft);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wiretap-pulse::after,
+  .wiretap-row.is-new {
+    animation: none;
+  }
+  .wiretap-btn { transition: none; }
+}

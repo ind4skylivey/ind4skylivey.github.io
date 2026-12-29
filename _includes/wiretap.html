@@ -1,0 +1,26 @@
+<section class="wiretap" id="live-wiretap" aria-labelledby="wiretap-title" data-state="idle">
+  <div class="wiretap-head">
+    <div class="wiretap-id">
+      <span class="wiretap-pulse" aria-hidden="true"></span>
+      <h2 class="wiretap-title" id="wiretap-title">Live Wiretap</h2>
+      <span class="wiretap-badge">SIM · LAB</span>
+    </div>
+    <div class="wiretap-controls">
+      <button type="button" class="wiretap-btn" data-wt-pause aria-pressed="false">Pause</button>
+      <div class="wiretap-seg" role="group" aria-label="Filter events">
+        <button type="button" class="wiretap-btn" data-wt-filter="all" aria-pressed="true">All</button>
+        <button type="button" class="wiretap-btn" data-wt-filter="alerts" aria-pressed="false">Alerts</button>
+      </div>
+      <button type="button" class="wiretap-btn wiretap-btn--burst" data-wt-burst>Burst</button>
+      <span class="wiretap-hint">or run <code>trace</code> in dock</span>
+    </div>
+  </div>
+  <div class="wiretap-scope-wrap">
+    <canvas class="wiretap-scope" id="wiretap-scope" aria-hidden="true"></canvas>
+    <span class="wiretap-scope-label" aria-hidden="true">latency · ms</span>
+  </div>
+  <ol class="wiretap-rows" id="wiretap-rows" aria-label="Simulated intercepted requests"></ol>
+  <div class="wiretap-inspect" id="wiretap-inspect" hidden></div>
+  <p class="wiretap-foot">Simulated lab traffic generated in your browser. Nothing is captured or sent anywhere. Select a row to inspect it.</p>
+  <noscript><p class="wiretap-foot">The live wiretap needs JavaScript. The traffic it shows is simulated.</p></noscript>
+</section>

@@ -239,7 +239,7 @@
   }
 
   /* ---------- Commands ---------- */
-  var COMMANDS = ["help", "ls", "open", "cat", "grep", "whoami", "stack", "s1b", "scan", "fx", "theme", "clear"];
+  var COMMANDS = ["help", "ls", "open", "cat", "grep", "whoami", "stack", "s1b", "scan", "fx", "theme", "trace", "clear"];
   var ALIASES = { projects: "open projects", about: "open about", research: "open research", blog: "open writing", contact: "open contact", home: "open home" };
 
   function createSession(out, input) {
@@ -281,6 +281,7 @@
           ["scan", "Session diagnostic"],
           ["fx [low|neon|off]", "Signal field mode (saved in this browser)"],
           ["theme [light|dark|toggle]", "Site color theme (saved in this browser)"],
+          ["trace [options]", "Simulated wiretap: n, alerts, inspect <id>, pause, resume"],
           ["clear", "Clear the output"]
         ];
         rows.forEach(function (r) { print(["  ", cmd(pad(r[0], 32)), muted(r[1])]); });
@@ -458,6 +459,76 @@
         setTheme(want);
         print([muted("theme "), cmd(currentTheme()), muted("  ·  saved in this browser")]);
       },
+      trace: function (args) {
+        wtSeed();
+        var sub = norm(args[0] || "");
+        function printEvent(ev) {
+          var cls = ev.level === "alert" ? "hud-err" : (ev.level === "warn" ? "hud-accent" : (ev.level === "ws" ? "hud-muted" : "hud-cmd"));
+          print([
+            muted(pad(wtId(ev), 5)),
+            { text: pad(ev.method, 5), cls: "hud-cmd term-cmd" },
+            pad(ev.path.length > 36 ? ev.path.slice(0, 35) + "…" : ev.path, 38),
+            pad(String(ev.status), 5),
+            muted(pad(ev.ms + " ms", 8)),
+            { text: ev.tag, cls: cls }
+          ]);
+        }
+        if (!args.length || /^\d+$/.test(sub)) {
+          var n = args.length ? parseInt(sub, 10) : 5;
+          if (n < 1) n = 1;
+          if (n > 12) n = 12;
+          print([accent("Live wiretap"), muted(" · SIM · LAB · simulated traffic")]);
+          for (var i = 0; i < n; i++) printEvent(wtMake());
+          print(muted("trace alerts · trace inspect <id> · trace pause · trace resume"));
+          wtNotify();
+          return;
+        }
+        if (sub === "alerts") {
+          var pool = wt.log.filter(wtFinding);
+          var guard = 0;
+          while (pool.length < 3 && guard < 40) { wtMake(); guard++; pool = wt.log.filter(wtFinding); }
+          print([accent("Live wiretap"), muted(" · findings only · SIM · LAB")]);
+          pool.slice(-6).forEach(printEvent);
+          wtNotify();
+          return;
+        }
+        if (sub === "inspect") {
+          var raw = String(args[1] || "").replace(/^#/, "");
+          if (!/^\d+$/.test(raw)) {
+            print([{ text: "Usage: trace inspect <id>, for example trace inspect #04.", cls: "hud-err" }]);
+            return;
+          }
+          var ev = wtById(parseInt(raw, 10));
+          if (!ev) {
+            print([{ text: "No simulated event " + wtPad(parseInt(raw, 10)) + " in the recent window. Run trace to list events.", cls: "hud-err" }]);
+            return;
+          }
+          print([accent("Inspect " + wtId(ev)), muted(" · SIM · LAB")]);
+          print([muted(pad("request", 10)), ev.method + " " + ev.path + " HTTP/1.1"]);
+          ev.req.forEach(function (h) { print([muted(pad("", 10)), h]); });
+          print([muted(pad("response", 10)), "HTTP/1.1 " + ev.status + " · " + ev.ms + " ms"]);
+          ev.res.forEach(function (h) { print([muted(pad("", 10)), h]); });
+          print([muted(pad("finding", 10)), { text: ev.tag, cls: ev.level === "alert" ? "hud-err" : (ev.level === "warn" ? "hud-accent" : "hud-cmd") }]);
+          print([muted(pad("detected", 10)), ev.found]);
+          print([muted(pad("harden", 10)), ev.fix]);
+          if (ev.link) print([muted(pad("more", 10)), { href: ev.link.href, text: ev.link.text }]);
+          return;
+        }
+        if (sub === "pause" || sub === "resume") {
+          if (!wt.root) {
+            print(muted("The Live Wiretap strip is only on the home page. Nothing to " + sub + " here."));
+            return;
+          }
+          if (reduceMotion) {
+            print(muted("Reduced motion is on, so the wiretap stream is static. Use Burst or trace to add events."));
+            return;
+          }
+          wtSetPaused(sub === "pause");
+          print([muted("wiretap "), cmd(wt.paused ? "paused" : "live")]);
+          return;
+        }
+        print([{ text: "Unknown trace option: " + args[0] + ". Try trace, trace alerts, trace inspect <id>, trace pause or trace resume.", cls: "hud-err" }]);
+      },
       clear: function () {
         while (out.firstChild) out.removeChild(out.firstChild);
       },
@@ -519,6 +590,12 @@
         if (!first && parts[0] && parts[0].toLowerCase() === "ls") pool = ["projects", "research", "writing"];
         if (!first && parts[0] && parts[0].toLowerCase() === "fx") pool = FX_MODES;
         if (!first && parts[0] && parts[0].toLowerCase() === "theme") pool = THEME_CHOICES;
+        if (!first && parts[0] && parts[0].toLowerCase() === "trace") {
+          var traceIdx = endsSpace ? parts.length : parts.length - 1;
+          pool = traceIdx >= 2 && parts[1].toLowerCase() === "inspect"
+            ? wt.log.slice(-12).map(function (ev) { return wtId(ev); })
+            : ["alerts", "inspect", "pause", "resume"];
+        }
         var seen = {};
         var matches = pool.filter(function (c) {
           c = String(c).toLowerCase();
@@ -1375,12 +1452,463 @@
     });
   }
 
+  /* ---------- Live Wiretap: simulated lab traffic shared by the home strip and "trace" ---------- */
+  var WT_TEMPLATES = [
+    {
+      method: "GET", path: "/assets/app.js", status: 200, level: "ok", tag: "OK", w: 3,
+      req: ["Host: lab.example", "Accept: */*", "Accept-Encoding: gzip, br"],
+      res: ["Content-Type: application/javascript", "Cache-Control: public, max-age=31536000, immutable", "Content-Security-Policy: default-src 'self'", "X-Content-Type-Options: nosniff"],
+      found: "Static asset served with a strict policy and long-lived caching.",
+      fix: "Nothing to change. Keep hashed filenames so immutable caching stays safe."
+    },
+    {
+      method: "GET", path: "/healthz", status: 200, level: "ok", tag: "OK", w: 2,
+      req: ["Host: lab.example", "User-Agent: lab-probe/1.0"],
+      res: ["Content-Type: application/json", "Cache-Control: no-store"],
+      found: "Health check answers with a minimal body and no version or host details.",
+      fix: "Nothing to change. Keep health endpoints free of build and environment data."
+    },
+    {
+      method: "POST", path: "/api/v2/session", status: 200, level: "ok", tag: "OK", w: 3,
+      req: ["Host: lab.example", "Content-Type: application/json", "Origin: https://lab.example"],
+      res: ["Content-Type: application/json", "Set-Cookie: sid=<redacted>; Secure; HttpOnly; SameSite=Lax", "Content-Security-Policy: default-src 'self'"],
+      found: "Session cookie is issued with Secure, HttpOnly and SameSite.",
+      fix: "Nothing to change. Rotate the session id on login and privilege changes."
+    },
+    {
+      method: "GET", path: "/api/v2/session", status: 200, level: "ok", tag: "OK", w: 2,
+      req: ["Host: lab.example", "Cookie: sid=<redacted>", "Accept: application/json"],
+      res: ["Content-Type: application/json", "Cache-Control: no-store", "Content-Security-Policy: default-src 'self'"],
+      found: "Authenticated response is marked no-store, so shared caches will not keep it.",
+      fix: "Nothing to change. Keep no-store on every response that depends on a session."
+    },
+    {
+      method: "WS", path: "/ws/telemetry", status: 101, level: "ws", tag: "WS · frame", w: 2,
+      req: ["Host: lab.example", "Upgrade: websocket", "Origin: https://lab.example", "Sec-WebSocket-Version: 13"],
+      res: ["Upgrade: websocket", "Sec-WebSocket-Accept: <redacted>"],
+      found: "WebSocket upgrade accepted from the same origin.",
+      fix: "Check the Origin header on every upgrade and require an authenticated session before the handshake."
+    },
+    {
+      method: "GET", path: "/dashboard", status: 200, level: "warn", tag: "WARN · missing-csp", w: 2,
+      req: ["Host: lab.example", "Accept: text/html"],
+      res: ["Content-Type: text/html; charset=utf-8", "X-Frame-Options: DENY", "(no Content-Security-Policy header)"],
+      found: "The HTML response ships without a Content-Security-Policy header.",
+      fix: "Add a CSP such as default-src 'self' with nonces for scripts, then tighten it with report-only first.",
+      link: { href: "/projects/laravel-secure-baseline/", text: "See laravel-secure-baseline →" }
+    },
+    {
+      method: "GET", path: "/graphql", status: 200, level: "warn", tag: "WARN · cors-*", w: 2,
+      req: ["Host: api.lab.example", "Origin: https://app.lab.example", "Content-Type: application/json"],
+      res: ["Access-Control-Allow-Origin: *", "Access-Control-Allow-Credentials: true", "Content-Type: application/json"],
+      found: "The API answers with Access-Control-Allow-Origin: * while also allowing credentials.",
+      fix: "Reflect only an explicit allow-list of origins and send Vary: Origin.",
+      link: { href: "/projects/int3rceptor/", text: "Inspect headers with int3rceptor →" }
+    },
+    {
+      method: "PUT", path: "/api/v2/roles", status: 403, level: "warn", tag: "WARN · verbose-403", w: 1,
+      req: ["Host: lab.example", "Cookie: sid=<redacted>", "Content-Type: application/json"],
+      res: ["Content-Type: application/json", "X-Required-Role: admin", "{\"error\":\"role check failed in policy.rb:88\"}"],
+      found: "The denial leaks the required role and an internal file reference.",
+      fix: "Return a generic 403 body and keep policy details in server logs only."
+    },
+    {
+      method: "POST", path: "/oauth/token", status: 401, level: "alert", tag: "ALERT · jwt-none", w: 2,
+      req: ["Host: lab.example", "Authorization: Bearer <jwt alg=none, signature empty>", "Content-Type: application/x-www-form-urlencoded"],
+      res: ["Content-Type: application/json", "{\"error\":\"invalid_token\"}"],
+      found: "A token with alg=none and an empty signature reached the token endpoint.",
+      fix: "Pin the accepted algorithms on verification and reject none and any unexpected alg.",
+      link: { href: "/projects/int3rceptor/", text: "Replay and inspect with int3rceptor →" }
+    },
+    {
+      method: "GET", path: "/api/v2/export?access_token=<redacted>", status: 200, level: "alert", tag: "ALERT · token-in-url", w: 2,
+      req: ["Host: lab.example", "Accept: text/csv", "Referer: https://lab.example/reports"],
+      res: ["Content-Type: text/csv", "Referrer-Policy: no-referrer-when-downgrade"],
+      found: "A bearer token travels in the query string, where it ends up in logs, history and Referer headers.",
+      fix: "Send tokens in the Authorization header, set Referrer-Policy: no-referrer, and rotate any token that was logged.",
+      link: { href: "/projects/int3rceptor/", text: "Spot leaked tokens with int3rceptor →" }
+    },
+    {
+      method: "GET", path: "/api/v2/roles", status: 500, level: "alert", tag: "ALERT · stack-trace", w: 1,
+      req: ["Host: lab.example", "Cookie: sid=<redacted>", "Accept: application/json"],
+      res: ["Content-Type: text/html", "(HTML error page with a stack trace and framework version)"],
+      found: "A server error returns a stack trace and framework details.",
+      fix: "Turn off debug output in production and return a generic error page with a request id.",
+      link: { href: "/projects/laravel-secure-baseline/", text: "See laravel-secure-baseline →" }
+    }
+  ];
+
+  var wt = {
+    seq: 0,
+    log: [],
+    view: [],
+    paused: false,
+    filter: "all",
+    selected: null,
+    timer: null,
+    root: null,
+    rows: null,
+    inspect: null,
+    scope: null,
+    pauseBtn: null,
+    listeners: []
+  };
+  var WT_LOG_MAX = 60;
+  var WT_ROWS = 5;
+  var WT_TICK = 1700;
+
+  function wtPad(n) {
+    n = String(n);
+    while (n.length < 2) n = "0" + n;
+    return "#" + n;
+  }
+
+  function wtId(ev) { return wtPad(ev.id); }
+
+  function wtFinding(ev) { return ev.level === "warn" || ev.level === "alert"; }
+
+  function wtPick() {
+    var total = 0;
+    WT_TEMPLATES.forEach(function (t) { total += t.w; });
+    var r = Math.random() * total;
+    for (var i = 0; i < WT_TEMPLATES.length; i++) {
+      r -= WT_TEMPLATES[i].w;
+      if (r <= 0) return WT_TEMPLATES[i];
+    }
+    return WT_TEMPLATES[0];
+  }
+
+  function wtMake(tpl) {
+    tpl = tpl || wtPick();
+    wt.seq += 1;
+    var base = tpl.status >= 500 ? 180 : (tpl.method === "WS" ? 8 : 12);
+    var ev = {
+      id: wt.seq,
+      method: tpl.method,
+      path: tpl.path,
+      status: tpl.status,
+      ms: Math.round(base + Math.random() * (tpl.status >= 500 ? 260 : 70)),
+      level: tpl.level,
+      tag: tpl.tag,
+      req: tpl.req,
+      res: tpl.res,
+      found: tpl.found,
+      fix: tpl.fix,
+      link: tpl.link || null
+    };
+    wt.log.push(ev);
+    if (wt.log.length > WT_LOG_MAX) wt.log.shift();
+    return ev;
+  }
+
+  function wtById(id) {
+    for (var i = wt.log.length - 1; i >= 0; i--) if (wt.log[i].id === id) return wt.log[i];
+    return null;
+  }
+
+  function wtSeed() {
+    if (wt.log.length) return;
+    // Fixed opening set so the strip always starts with a readable mix.
+    [2, 4, 6, 9, 0].forEach(function (i) { wtMake(WT_TEMPLATES[i]); });
+  }
+
+  function wtState() {
+    if (reduceMotion) return "static";
+    return wt.paused ? "paused" : "live";
+  }
+
+  function wtNotify() {
+    wt.listeners.forEach(function (fn) { fn(); });
+  }
+
+  function wtVisible() {
+    var list = wt.filter === "alerts" ? wt.log.filter(wtFinding) : wt.log;
+    return list.slice(-WT_ROWS);
+  }
+
+  function wtCell(tag, cls, text) {
+    var el = document.createElement(tag);
+    el.className = cls;
+    el.textContent = text;
+    return el;
+  }
+
+  function wtPill(ev) {
+    var p = wtCell("span", "wiretap-pill", ev.tag);
+    p.setAttribute("data-level", ev.level);
+    return p;
+  }
+
+  function wtRenderRows(freshId) {
+    if (!wt.rows) return;
+    var list = wtVisible();
+    wt.view = list;
+    while (wt.rows.firstChild) wt.rows.removeChild(wt.rows.firstChild);
+    if (!list.length) {
+      var empty = wtCell("li", "wiretap-empty", "No findings in the recent window yet. Press Burst to add events.");
+      wt.rows.appendChild(empty);
+      return;
+    }
+    list.forEach(function (ev) {
+      var li = document.createElement("li");
+      li.className = "wiretap-item";
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "wiretap-row" + (ev.id === freshId && !reduceMotion ? " is-new" : "");
+      btn.setAttribute("data-id", String(ev.id));
+      btn.setAttribute("aria-expanded", wt.selected === ev.id ? "true" : "false");
+      btn.setAttribute("aria-controls", "wiretap-inspect");
+      btn.setAttribute("aria-label", wtId(ev) + " " + ev.method + " " + ev.path + ", status " + ev.status + ", " + ev.ms + " ms, " + ev.tag + ". Inspect");
+      var st = wtCell("span", "wiretap-status", String(ev.status));
+      st.setAttribute("data-s", String(ev.status));
+      var m = wtCell("span", "wiretap-method", ev.method);
+      m.setAttribute("data-m", ev.method);
+      btn.appendChild(wtCell("span", "wiretap-id-cell", wtId(ev)));
+      btn.appendChild(m);
+      btn.appendChild(wtCell("span", "wiretap-path", ev.path));
+      btn.appendChild(st);
+      btn.appendChild(wtCell("span", "wiretap-ms", ev.ms + " ms"));
+      btn.appendChild(wtPill(ev));
+      li.appendChild(btn);
+      wt.rows.appendChild(li);
+    });
+  }
+
+  function wtHeadBlock(title, first, headers) {
+    var wrap = document.createElement("div");
+    wrap.appendChild(wtCell("h3", "", title));
+    var pre = document.createElement("pre");
+    pre.textContent = [first].concat(headers).join("\n");
+    wrap.appendChild(pre);
+    return wrap;
+  }
+
+  function wtRenderInspect() {
+    if (!wt.inspect) return;
+    var ev = wt.selected != null ? wtById(wt.selected) : null;
+    while (wt.inspect.firstChild) wt.inspect.removeChild(wt.inspect.firstChild);
+    if (!ev) {
+      wt.inspect.hidden = true;
+      return;
+    }
+    wt.inspect.hidden = false;
+    var head = document.createElement("div");
+    head.className = "wiretap-inspect-head";
+    var title = document.createElement("div");
+    title.className = "wiretap-inspect-title";
+    title.appendChild(wtCell("span", "wiretap-id-cell", wtId(ev)));
+    var m = wtCell("span", "wiretap-method", ev.method);
+    m.setAttribute("data-m", ev.method);
+    title.appendChild(m);
+    title.appendChild(wtCell("b", "", ev.path));
+    var st = wtCell("span", "wiretap-status", String(ev.status));
+    st.setAttribute("data-s", String(ev.status));
+    title.appendChild(st);
+    title.appendChild(wtCell("span", "wiretap-ms", ev.ms + " ms"));
+    title.appendChild(wtPill(ev));
+    head.appendChild(title);
+    var close = wtCell("button", "wiretap-inspect-close", "Close");
+    close.type = "button";
+    close.setAttribute("aria-label", "Close inspector");
+    close.addEventListener("click", function () { wtSelect(null, true); });
+    head.appendChild(close);
+    wt.inspect.appendChild(head);
+
+    var heads = document.createElement("div");
+    heads.className = "wiretap-heads";
+    heads.appendChild(wtHeadBlock("Request", ev.method + " " + ev.path + " HTTP/1.1", ev.req));
+    heads.appendChild(wtHeadBlock("Response", "HTTP/1.1 " + ev.status, ev.res));
+    wt.inspect.appendChild(heads);
+
+    var finding = document.createElement("div");
+    finding.className = "wiretap-finding";
+    finding.setAttribute("data-level", ev.level);
+    finding.appendChild(wtCell("h3", "", "Defensive finding"));
+    var f1 = document.createElement("p");
+    f1.appendChild(wtCell("strong", "", "Detected: "));
+    f1.appendChild(document.createTextNode(ev.found));
+    var f2 = document.createElement("p");
+    f2.appendChild(wtCell("strong", "", "Harden: "));
+    f2.appendChild(document.createTextNode(ev.fix));
+    finding.appendChild(f1);
+    finding.appendChild(f2);
+    if (ev.link) {
+      var a = document.createElement("a");
+      a.href = ev.link.href;
+      a.textContent = ev.link.text;
+      finding.appendChild(a);
+    }
+    wt.inspect.appendChild(finding);
+  }
+
+  function wtSelect(id, focusRow) {
+    wt.selected = id;
+    wtRenderRows();
+    wtRenderInspect();
+    if (focusRow && wt.rows) {
+      var target = id != null ? wt.rows.querySelector('[data-id="' + id + '"]') : null;
+      if (!target) target = wt.rows.querySelector(".wiretap-row");
+      if (target) target.focus();
+    }
+  }
+
+  function wtDrawScope() {
+    var c = wt.scope;
+    if (!c || !c.getContext) return;
+    var rect = c.getBoundingClientRect();
+    var w = Math.max(1, Math.round(rect.width));
+    var h = Math.max(1, Math.round(rect.height));
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    if (c.width !== Math.round(w * dpr) || c.height !== Math.round(h * dpr)) {
+      c.width = Math.round(w * dpr);
+      c.height = Math.round(h * dpr);
+    }
+    var ctx = c.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    var data = wt.log.slice(-32);
+    if (!data.length) return;
+    var css = window.getComputedStyle(document.documentElement);
+    function col(name, fallback) {
+      var v = css.getPropertyValue(name).trim();
+      return v || fallback;
+    }
+    var max = 60;
+    data.forEach(function (ev) { if (ev.ms > max) max = ev.ms; });
+    var step = w / Math.max(data.length - 1, 1);
+    var padY = 5;
+    function y(ms) { return h - padY - (ms / max) * (h - padY * 2); }
+    ctx.lineWidth = 1.5;
+    ctx.lineJoin = "round";
+    for (var i = 1; i < data.length; i++) {
+      var a = data[i - 1];
+      var b = data[i];
+      var level = a.level === "alert" || b.level === "alert" ? "alert" : (a.level === "warn" || b.level === "warn" ? "warn" : "ok");
+      ctx.strokeStyle = level === "alert" ? col("--red", "#f05") : (level === "warn" ? col("--magenta", "#d4f") : col("--cyan", "#0fc"));
+      ctx.beginPath();
+      ctx.moveTo((i - 1) * step, y(a.ms));
+      ctx.lineTo(i * step, y(b.ms));
+      ctx.stroke();
+    }
+    data.forEach(function (ev, i) {
+      if (ev.level !== "alert" && ev.level !== "warn") return;
+      ctx.fillStyle = ev.level === "alert" ? col("--red", "#f05") : col("--magenta", "#d4f");
+      ctx.beginPath();
+      ctx.arc(i * step, y(ev.ms), 2.4, 0, Math.PI * 2);
+      ctx.fill();
+    });
+  }
+
+  function wtSyncControls() {
+    if (!wt.root) return;
+    wt.root.setAttribute("data-state", wtState());
+    if (wt.pauseBtn) {
+      wt.pauseBtn.textContent = wt.paused ? "Resume" : "Pause";
+      wt.pauseBtn.setAttribute("aria-pressed", wt.paused ? "true" : "false");
+      if (reduceMotion) {
+        wt.pauseBtn.disabled = true;
+        wt.pauseBtn.title = "Reduced motion is on, so the stream does not auto-scroll";
+      }
+    }
+    wt.root.querySelectorAll("[data-wt-filter]").forEach(function (b) {
+      b.setAttribute("aria-pressed", b.getAttribute("data-wt-filter") === wt.filter ? "true" : "false");
+    });
+  }
+
+  function wtRefresh(freshId) {
+    wtRenderRows(freshId);
+    wtRenderInspect();
+    wtDrawScope();
+    wtSyncControls();
+  }
+
+  function wtStopTimer() {
+    if (wt.timer) { window.clearInterval(wt.timer); wt.timer = null; }
+  }
+
+  function wtSchedule() {
+    wtStopTimer();
+    if (!wt.root || reduceMotion || wt.paused || document.hidden) return;
+    wt.timer = window.setInterval(function () {
+      var ev = wtMake();
+      wtRefresh(ev.id);
+    }, WT_TICK);
+  }
+
+  function wtSetPaused(paused) {
+    wt.paused = !!paused;
+    wtSchedule();
+    wtSyncControls();
+  }
+
+  function wtBurst(n) {
+    var last = null;
+    for (var i = 0; i < n; i++) last = wtMake();
+    wtRefresh(last && last.id);
+    return last;
+  }
+
+  function initWiretap() {
+    wtSeed();
+    var root = document.getElementById("live-wiretap");
+    if (!root) return;
+    wt.root = root;
+    wt.rows = document.getElementById("wiretap-rows");
+    wt.inspect = document.getElementById("wiretap-inspect");
+    wt.scope = document.getElementById("wiretap-scope");
+    wt.pauseBtn = root.querySelector("[data-wt-pause]");
+
+    if (wt.pauseBtn) {
+      wt.pauseBtn.addEventListener("click", function () { wtSetPaused(!wt.paused); });
+    }
+    root.querySelectorAll("[data-wt-filter]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        wt.filter = b.getAttribute("data-wt-filter") === "alerts" ? "alerts" : "all";
+        wtRefresh();
+      });
+    });
+    var burst = root.querySelector("[data-wt-burst]");
+    if (burst) burst.addEventListener("click", function () { wtBurst(3); });
+
+    if (wt.rows) {
+      wt.rows.addEventListener("click", function (e) {
+        var btn = e.target.closest && e.target.closest(".wiretap-row");
+        if (!btn) return;
+        var id = parseInt(btn.getAttribute("data-id"), 10);
+        wtSelect(wt.selected === id ? null : id);
+      });
+      wt.rows.addEventListener("keydown", function (e) {
+        if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+        var btns = Array.prototype.slice.call(wt.rows.querySelectorAll(".wiretap-row"));
+        var i = btns.indexOf(document.activeElement);
+        if (i === -1) return;
+        e.preventDefault();
+        var next = e.key === "ArrowDown" ? Math.min(btns.length - 1, i + 1) : Math.max(0, i - 1);
+        btns[next].focus();
+      });
+    }
+    if (wt.inspect) {
+      wt.inspect.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && wt.selected != null) wtSelect(null, true);
+      });
+    }
+
+    wt.listeners.push(function () { wtRefresh(); });
+    themeListeners.push(function () { wtDrawScope(); });
+    window.addEventListener("resize", function () { wtDrawScope(); });
+    document.addEventListener("visibilitychange", function () { wtSchedule(); });
+
+    wtRefresh();
+    wtSchedule();
+  }
+
   function boot() {
     initPageTerminal();
     initDock();
     initTelemetry();
     initSpotlight();
     initCanvas();
+    initWiretap();
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
