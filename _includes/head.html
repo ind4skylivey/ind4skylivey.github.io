@@ -1,3 +1,4 @@
+<meta name="color-scheme" content="dark light">
 {%- seo -%}
 <script>
   // Decide before first paint whether the intro screen should show at all.
@@ -11,6 +12,15 @@
     if (skip) document.documentElement.classList.add("no-boot");
   })();
 </script>
+<script>
+  // Apply the saved light theme before the first paint. Dark stays the default,
+  // and the personal corner keeps its own look.
+  try {
+    if ((location.pathname !== "/personal" && location.pathname.indexOf("/personal/") !== 0) && localStorage.getItem("s1b_theme") === "light") {
+      document.documentElement.setAttribute("data-theme", "light");
+    }
+  } catch (e) {}
+</script>
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="/assets/img/favicon-16.png">
@@ -19,5 +29,5 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;600;700&family=JetBrains+Mono:wght@300;400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-<link rel="stylesheet" href="/assets/css/main.css?v=9">
-<link rel="stylesheet" href="/assets/css/hud.css?v=4">
+<link rel="stylesheet" href="/assets/css/main.css?v=12">
+<link rel="stylesheet" href="/assets/css/hud.css?v=6">
