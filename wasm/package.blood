@@ -1,0 +1,6 @@
+Package {
+    name: "signal_field"
+    version: "0.1.0"
+    entry: "signal_field.main"
+    ffi: Ffi { symbols: ["init", "step", "pulse", "ptr", "count", "stride", "header"] }
+}
