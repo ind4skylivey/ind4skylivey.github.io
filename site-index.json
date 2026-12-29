@@ -1,0 +1,78 @@
+---
+layout: null
+permalink: /site-index.json
+sitemap: false
+---
+{%- comment -%}
+  Machine-readable index of the site for the terminal dock and /terminal/.
+  Every value goes through jsonify so the output is always valid JSON.
+{%- endcomment -%}
+{
+  "generated": {{ site.time | date: "%Y-%m-%d" | jsonify }},
+  "projects": [
+  {%- assign first = true -%}
+  {%- for p in site.projects -%}
+    {%- if p.published == false %}{% continue %}{% endif -%}
+    {%- unless first %},{% endunless %}{% assign first = false %}
+    {%- assign pid = p.case_id | default: p.slug -%}
+    {%- assign psummary = p.description | default: p.excerpt | strip_html | normalize_whitespace | strip -%}
+    {
+      "id": {{ pid | downcase | jsonify }},
+      "case_id": {{ p.case_id | jsonify }},
+      "slug": {{ p.slug | jsonify }},
+      "title": {{ p.title | jsonify }},
+      "url": {{ p.url | jsonify }},
+      "summary": {{ psummary | jsonify }},
+      "section": {{ p.section | default: p.category | jsonify }},
+      "status": {{ p.status | jsonify }},
+      "tags": {{ p.tags | default: empty | jsonify }},
+      "stack": {% if p.case_tags %}{{ p.case_tags | jsonify }}{% else %}[]{% endif %}
+    }
+  {%- endfor %}
+  ],
+  "research": [
+  {%- assign first = true -%}
+  {%- assign notes = site.research | sort: "date" | reverse -%}
+  {%- for r in notes -%}
+    {%- if r.published == false %}{% continue %}{% endif -%}
+    {%- unless first %},{% endunless %}{% assign first = false %}
+    {%- assign rsummary = r.description | default: r.excerpt | strip_html | normalize_whitespace | strip -%}
+    {
+      "slug": {{ r.slug | jsonify }},
+      "title": {{ r.title | jsonify }},
+      "url": {{ r.url | jsonify }},
+      "date": {{ r.date | date: "%Y-%m-%d" | jsonify }},
+      "summary": {{ rsummary | jsonify }},
+      "tags": {{ r.tags | default: empty | jsonify }}
+    }
+  {%- endfor %}
+  ],
+  "posts": [
+  {%- assign first = true -%}
+  {%- for post in site.posts -%}
+    {%- unless first %},{% endunless %}{% assign first = false %}
+    {%- assign wsummary = post.description | strip_html | normalize_whitespace | strip -%}
+    {%- if wsummary == "" or wsummary == nil -%}
+      {%- assign wsummary = post.content | split: "<p>" | slice: 1 | first | split: "</p>" | first | strip_html | normalize_whitespace | strip | truncate: 220 -%}
+    {%- endif -%}
+    {
+      "slug": {{ post.slug | jsonify }},
+      "title": {{ post.title | jsonify }},
+      "url": {{ post.url | jsonify }},
+      "date": {{ post.date | date: "%Y-%m-%d" | jsonify }},
+      "categories": {{ post.categories | default: empty | jsonify }},
+      "summary": {{ wsummary | jsonify }}
+    }
+  {%- endfor %}
+  ],
+  "pages": [
+    { "slug": "home", "title": "Home", "url": "/", "summary": "Livey: security researcher, open-source builder and founder of S1B Gr0up." },
+    { "slug": "projects", "title": "Work", "url": "/projects/", "summary": "Case files, toolbox, community tools and side quests." },
+    { "slug": "research", "title": "Research", "url": "/research/", "summary": "Security research notes, deep dives, and field reports." },
+    { "slug": "writing", "title": "Writing", "url": "/blog/", "summary": "Blog posts and lab notes." },
+    { "slug": "about", "title": "About", "url": "/about/", "summary": "Livey // Operator: bio, stacks and mission log." },
+    { "slug": "contact", "title": "Contact", "url": "/contact/", "summary": "Open comms: how to reach Livey." },
+    { "slug": "s1b-group", "title": "S1B Gr0up", "url": "/s1b-group/", "summary": "S1b Gr0up is an ethical intelligence collective dedicated to securing the unseen." },
+    { "slug": "terminal", "title": "Terminal", "url": "/terminal/", "summary": "The full-page research terminal." }
+  ]
+}
