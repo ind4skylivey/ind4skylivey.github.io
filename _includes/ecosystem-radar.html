@@ -1,0 +1,297 @@
+{%- comment -%}
+  Ecosystem Radar: interactive polar map of flagship projects, defensive labs,
+  research notes and dotfiles. Every node links to an existing page on this site.
+  Categories: tooling, labs (Defensive Labs), research, dotfiles.
+{%- endcomment -%}
+<section class="eco-radar" id="ecosystem-radar" aria-labelledby="eco-title" data-eco data-eco-filter="all">
+  {% include chamfer-frame.html %}
+
+  <header class="eco-head">
+    <div class="eco-heading">
+      <p class="eco-kicker" aria-hidden="true">MAP · S1B CONSTELLATION</p>
+      <h2 class="eco-title" id="eco-title">Ecosystem Radar</h2>
+      <p class="eco-sub">Flagship tooling, defensive labs, research notes and dotfiles plotted by sector. Pick a node to inspect it, or filter by category.</p>
+    </div>
+    <div class="eco-controls">
+      <p class="eco-count" data-eco-count aria-live="polite"><b data-eco-count-n>13</b> NODES · <b>4</b> SECTORS</p>
+      <div class="eco-filters" role="group" aria-label="Filter radar nodes by category">
+        <button type="button" class="eco-filter" data-eco-cat="all" aria-pressed="true">All</button>
+        <button type="button" class="eco-filter" data-eco-cat="tooling" aria-pressed="false">Tooling</button>
+        <button type="button" class="eco-filter" data-eco-cat="labs" aria-pressed="false">Defensive Labs</button>
+        <button type="button" class="eco-filter" data-eco-cat="research" aria-pressed="false">Research</button>
+        <button type="button" class="eco-filter" data-eco-cat="dotfiles" aria-pressed="false">Dotfiles</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="eco-body">
+    <div class="eco-scope">
+      <svg class="eco-svg" viewBox="-64 -4 648 528" role="group" aria-labelledby="eco-svg-title" data-eco-svg>
+        <title id="eco-svg-title">Polar radar with 13 project nodes across four sectors: NET &amp; PROXY, HOST &amp; LINUX, APP &amp; GUARDRAILS and RESEARCH &amp; LABS</title>
+        <defs>
+          <radialGradient id="eco-sweep-grad" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(260 260) scale(222)">
+            <stop offset="0" stop-color="currentColor" stop-opacity="0.05"/>
+            <stop offset="1" stop-color="currentColor" stop-opacity="0.32"/>
+          </radialGradient>
+          <radialGradient id="eco-bg-grad" cx="0.5" cy="0.5" r="0.5">
+            <stop offset="0" class="eco-bg-in"/>
+            <stop offset="1" class="eco-bg-out"/>
+          </radialGradient>
+        </defs>
+        <circle class="eco-disc" cx="260" cy="260" r="222" fill="url(#eco-bg-grad)"/>
+        <circle class="eco-rim" cx="260" cy="260" r="222"/>
+        <g class="eco-ticks" aria-hidden="true">
+          <line class="eco-tick eco-tick--major" x1="482.0" y1="260.0" x2="474.0" y2="260.0"/>
+          <line class="eco-tick" x1="481.2" y1="279.3" x2="477.2" y2="279.0"/>
+          <line class="eco-tick" x1="478.6" y1="298.5" x2="474.7" y2="297.9"/>
+          <line class="eco-tick" x1="474.4" y1="317.5" x2="470.6" y2="316.4"/>
+          <line class="eco-tick" x1="468.6" y1="335.9" x2="464.9" y2="334.6"/>
+          <line class="eco-tick" x1="461.2" y1="353.8" x2="457.6" y2="352.1"/>
+          <line class="eco-tick eco-tick--major" x1="452.3" y1="371.0" x2="445.3" y2="367.0"/>
+          <line class="eco-tick" x1="441.9" y1="387.3" x2="438.6" y2="385.0"/>
+          <line class="eco-tick" x1="430.1" y1="402.7" x2="427.0" y2="400.1"/>
+          <line class="eco-tick" x1="417.0" y1="417.0" x2="414.1" y2="414.1"/>
+          <line class="eco-tick" x1="402.7" y1="430.1" x2="400.1" y2="427.0"/>
+          <line class="eco-tick" x1="387.3" y1="441.9" x2="385.0" y2="438.6"/>
+          <line class="eco-tick eco-tick--major" x1="371.0" y1="452.3" x2="367.0" y2="445.3"/>
+          <line class="eco-tick" x1="353.8" y1="461.2" x2="352.1" y2="457.6"/>
+          <line class="eco-tick" x1="335.9" y1="468.6" x2="334.6" y2="464.9"/>
+          <line class="eco-tick" x1="317.5" y1="474.4" x2="316.4" y2="470.6"/>
+          <line class="eco-tick" x1="298.5" y1="478.6" x2="297.9" y2="474.7"/>
+          <line class="eco-tick" x1="279.3" y1="481.2" x2="279.0" y2="477.2"/>
+          <line class="eco-tick eco-tick--major" x1="260.0" y1="482.0" x2="260.0" y2="474.0"/>
+          <line class="eco-tick" x1="240.7" y1="481.2" x2="241.0" y2="477.2"/>
+          <line class="eco-tick" x1="221.5" y1="478.6" x2="222.1" y2="474.7"/>
+          <line class="eco-tick" x1="202.5" y1="474.4" x2="203.6" y2="470.6"/>
+          <line class="eco-tick" x1="184.1" y1="468.6" x2="185.4" y2="464.9"/>
+          <line class="eco-tick" x1="166.2" y1="461.2" x2="167.9" y2="457.6"/>
+          <line class="eco-tick eco-tick--major" x1="149.0" y1="452.3" x2="153.0" y2="445.3"/>
+          <line class="eco-tick" x1="132.7" y1="441.9" x2="135.0" y2="438.6"/>
+          <line class="eco-tick" x1="117.3" y1="430.1" x2="119.9" y2="427.0"/>
+          <line class="eco-tick" x1="103.0" y1="417.0" x2="105.9" y2="414.1"/>
+          <line class="eco-tick" x1="89.9" y1="402.7" x2="93.0" y2="400.1"/>
+          <line class="eco-tick" x1="78.1" y1="387.3" x2="81.4" y2="385.0"/>
+          <line class="eco-tick eco-tick--major" x1="67.7" y1="371.0" x2="74.7" y2="367.0"/>
+          <line class="eco-tick" x1="58.8" y1="353.8" x2="62.4" y2="352.1"/>
+          <line class="eco-tick" x1="51.4" y1="335.9" x2="55.1" y2="334.6"/>
+          <line class="eco-tick" x1="45.6" y1="317.5" x2="49.4" y2="316.4"/>
+          <line class="eco-tick" x1="41.4" y1="298.5" x2="45.3" y2="297.9"/>
+          <line class="eco-tick" x1="38.8" y1="279.3" x2="42.8" y2="279.0"/>
+          <line class="eco-tick eco-tick--major" x1="38.0" y1="260.0" x2="46.0" y2="260.0"/>
+          <line class="eco-tick" x1="38.8" y1="240.7" x2="42.8" y2="241.0"/>
+          <line class="eco-tick" x1="41.4" y1="221.5" x2="45.3" y2="222.1"/>
+          <line class="eco-tick" x1="45.6" y1="202.5" x2="49.4" y2="203.6"/>
+          <line class="eco-tick" x1="51.4" y1="184.1" x2="55.1" y2="185.4"/>
+          <line class="eco-tick" x1="58.8" y1="166.2" x2="62.4" y2="167.9"/>
+          <line class="eco-tick eco-tick--major" x1="67.7" y1="149.0" x2="74.7" y2="153.0"/>
+          <line class="eco-tick" x1="78.1" y1="132.7" x2="81.4" y2="135.0"/>
+          <line class="eco-tick" x1="89.9" y1="117.3" x2="93.0" y2="119.9"/>
+          <line class="eco-tick" x1="103.0" y1="103.0" x2="105.9" y2="105.9"/>
+          <line class="eco-tick" x1="117.3" y1="89.9" x2="119.9" y2="93.0"/>
+          <line class="eco-tick" x1="132.7" y1="78.1" x2="135.0" y2="81.4"/>
+          <line class="eco-tick eco-tick--major" x1="149.0" y1="67.7" x2="153.0" y2="74.7"/>
+          <line class="eco-tick" x1="166.2" y1="58.8" x2="167.9" y2="62.4"/>
+          <line class="eco-tick" x1="184.1" y1="51.4" x2="185.4" y2="55.1"/>
+          <line class="eco-tick" x1="202.5" y1="45.6" x2="203.6" y2="49.4"/>
+          <line class="eco-tick" x1="221.5" y1="41.4" x2="222.1" y2="45.3"/>
+          <line class="eco-tick" x1="240.7" y1="38.8" x2="241.0" y2="42.8"/>
+          <line class="eco-tick eco-tick--major" x1="260.0" y1="38.0" x2="260.0" y2="46.0"/>
+          <line class="eco-tick" x1="279.3" y1="38.8" x2="279.0" y2="42.8"/>
+          <line class="eco-tick" x1="298.5" y1="41.4" x2="297.9" y2="45.3"/>
+          <line class="eco-tick" x1="317.5" y1="45.6" x2="316.4" y2="49.4"/>
+          <line class="eco-tick" x1="335.9" y1="51.4" x2="334.6" y2="55.1"/>
+          <line class="eco-tick" x1="353.8" y1="58.8" x2="352.1" y2="62.4"/>
+          <line class="eco-tick eco-tick--major" x1="371.0" y1="67.7" x2="367.0" y2="74.7"/>
+          <line class="eco-tick" x1="387.3" y1="78.1" x2="385.0" y2="81.4"/>
+          <line class="eco-tick" x1="402.7" y1="89.9" x2="400.1" y2="93.0"/>
+          <line class="eco-tick" x1="417.0" y1="103.0" x2="414.1" y2="105.9"/>
+          <line class="eco-tick" x1="430.1" y1="117.3" x2="427.0" y2="119.9"/>
+          <line class="eco-tick" x1="441.9" y1="132.7" x2="438.6" y2="135.0"/>
+          <line class="eco-tick eco-tick--major" x1="452.3" y1="149.0" x2="445.3" y2="153.0"/>
+          <line class="eco-tick" x1="461.2" y1="166.2" x2="457.6" y2="167.9"/>
+          <line class="eco-tick" x1="468.6" y1="184.1" x2="464.9" y2="185.4"/>
+          <line class="eco-tick" x1="474.4" y1="202.5" x2="470.6" y2="203.6"/>
+          <line class="eco-tick" x1="478.6" y1="221.5" x2="474.7" y2="222.1"/>
+          <line class="eco-tick" x1="481.2" y1="240.7" x2="477.2" y2="241.0"/>
+        </g>
+        <g class="eco-rings" aria-hidden="true">
+          <circle class="eco-ring" cx="260" cy="260" r="84"/>
+          <circle class="eco-ring" cx="260" cy="260" r="146"/>
+          <circle class="eco-ring" cx="260" cy="260" r="206"/>
+          <text class="eco-ring-label" x="196.6" y="196.6" text-anchor="end">CORE</text>
+          <text class="eco-ring-label" x="152.8" y="152.8" text-anchor="end">ACTIVE</text>
+          <text class="eco-ring-label" x="398" y="116" text-anchor="start">LABS</text>
+        </g>
+        <g class="eco-axes" aria-hidden="true">
+          <line class="eco-axis" x1="260" y1="260" x2="417.0" y2="103.0"/>
+          <line class="eco-axis" x1="260" y1="260" x2="417.0" y2="417.0"/>
+          <line class="eco-axis" x1="260" y1="260" x2="103.0" y2="417.0"/>
+          <line class="eco-axis" x1="260" y1="260" x2="103.0" y2="103.0"/>
+          <line class="eco-cross" x1="260" y1="38" x2="260" y2="482"/>
+          <line class="eco-cross" x1="38" y1="260" x2="482" y2="260"/>
+        </g>
+        <g class="eco-sweep" aria-hidden="true" data-eco-sweep>
+          <path class="eco-sweep-wedge" d="M260 260 L442.4 137.0 A220 220 0 0 1 480.0 260.0 Z"/>
+          <line class="eco-sweep-edge" x1="260" y1="260" x2="480.0" y2="260.0"/>
+        </g>
+        <g class="eco-sector-labels" aria-hidden="true">
+          <text class="eco-sector-label" x="260" y="20" text-anchor="middle">RESEARCH &amp; LABS</text>
+          <text class="eco-sector-label" x="260" y="510" text-anchor="middle">HOST &amp; LINUX</text>
+          <text class="eco-sector-label" transform="translate(-46 260) rotate(-90)" text-anchor="middle">APP &amp; GUARDRAILS</text>
+          <text class="eco-sector-label" transform="translate(566 260) rotate(90)" text-anchor="middle">NET &amp; PROXY</text>
+        </g>
+        <g class="eco-links" data-eco-links aria-hidden="true"></g>
+        <line class="eco-vector" data-eco-vector x1="260" y1="260" x2="260" y2="260" aria-hidden="true"/>
+        <g class="eco-core" aria-hidden="true">
+          <circle class="eco-core-ring" cx="260" cy="260" r="15"/>
+          <circle class="eco-core-dot" cx="260" cy="260" r="5"/>
+          <text class="eco-core-label" x="260" y="289" text-anchor="middle">S1B</text>
+        </g>
+        <g class="eco-nodes">
+          <g class="eco-node" data-eco-node="int3rceptor" data-title="Int3rceptor" data-summary="Rust-powered HTTP/HTTPS intercepting proxy for penetration testing, with a Vue.js UI, real-time traffic analysis and WebSocket interception." data-tags="Rust|Vue.js|HTTP Proxy|MITM" data-url="/projects/int3rceptor/" data-cta="Open project" data-cat="tooling" data-sector="NET &amp; PROXY" data-ring="CORE" data-angle="-14" role="button" tabindex="0" aria-pressed="true" aria-label="Int3rceptor, Tooling, NET &amp; PROXY, CORE ring">
+            <circle class="eco-node-hit" cx="360.9" cy="234.8" r="16"/>
+            <circle class="eco-node-target" cx="360.9" cy="234.8" r="13"/>
+            <circle class="eco-node-halo" cx="360.9" cy="234.8" r="9"/>
+            <circle class="eco-node-dot" cx="360.9" cy="234.8" r="5"/>
+            <text class="eco-node-label" x="372.9" y="238.8" text-anchor="start">Int3rceptor</text>
+          </g>
+          <g class="eco-node" data-eco-node="qutes1b" data-title="qutes1b" data-summary="Hardened qutebrowser setup focused on privacy: layered ad and tracker blocking, sane security defaults and a custom Matrix-style theme." data-tags="JavaScript|Qutebrowser|Security" data-url="/projects/qutes1b/" data-cta="Open project" data-cat="dotfiles" data-sector="NET &amp; PROXY" data-ring="LABS" data-angle="24" role="button" tabindex="0" aria-pressed="false" aria-label="qutes1b, Dotfiles, NET &amp; PROXY, LABS ring">
+            <circle class="eco-node-hit" cx="453.7" cy="346.2" r="16"/>
+            <circle class="eco-node-target" cx="453.7" cy="346.2" r="13"/>
+            <circle class="eco-node-halo" cx="453.7" cy="346.2" r="9"/>
+            <circle class="eco-node-dot" cx="453.7" cy="346.2" r="5"/>
+            <text class="eco-node-label" x="465.7" y="350.2" text-anchor="start">qutes1b</text>
+          </g>
+          <g class="eco-node" data-eco-node="winewarden" data-title="WineWarden" data-summary="Security sandbox for Windows games on Linux. Kernel-enforced isolation with Landlock LSM, seccomp BPF and filesystem virtualization." data-tags="Rust|Sandbox|Landlock|Seccomp" data-url="/projects/winewarden/" data-cta="Open project" data-cat="labs" data-sector="HOST &amp; LINUX" data-ring="CORE" data-angle="104" role="button" tabindex="0" aria-pressed="false" aria-label="WineWarden, Defensive Labs, HOST &amp; LINUX, CORE ring">
+            <circle class="eco-node-hit" cx="234.8" cy="360.9" r="16"/>
+            <circle class="eco-node-target" cx="234.8" cy="360.9" r="13"/>
+            <circle class="eco-node-halo" cx="234.8" cy="360.9" r="9"/>
+            <circle class="eco-node-dot" cx="234.8" cy="360.9" r="5"/>
+            <text class="eco-node-label" x="234.8" y="380.9" text-anchor="middle">WineWarden</text>
+          </g>
+          <g class="eco-node" data-eco-node="linuxjanitor" data-title="Linux Janitor" data-summary="Multi-distro system cleanup utility: cache cleanup, Docker pruning, orphaned packages and kernel removal, with Safe, Standard and Aggressive modes." data-tags="Bash|Linux|Cleanup|Dry-run" data-url="/projects/linuxjanitor/" data-cta="Open project" data-cat="labs" data-sector="HOST &amp; LINUX" data-ring="ACTIVE" data-angle="64" role="button" tabindex="0" aria-pressed="false" aria-label="Linux Janitor, Defensive Labs, HOST &amp; LINUX, ACTIVE ring">
+            <circle class="eco-node-hit" cx="331.9" cy="407.4" r="16"/>
+            <circle class="eco-node-target" cx="331.9" cy="407.4" r="13"/>
+            <circle class="eco-node-halo" cx="331.9" cy="407.4" r="9"/>
+            <circle class="eco-node-dot" cx="331.9" cy="407.4" r="5"/>
+            <text class="eco-node-label" x="343.9" y="411.4" text-anchor="start">Linux Janitor</text>
+          </g>
+          <g class="eco-node" data-eco-node="s1barch" data-title="S1B System (s1barch)" data-summary="Automation scripts for an Arch Linux + DWM workstation: per-task workflows (dev, ops, writing, lab), audio, battery and network helpers." data-tags="Bash|Arch Linux|DWM|Automation" data-url="/projects/s1barch/" data-cta="Open project" data-cat="dotfiles" data-sector="HOST &amp; LINUX" data-ring="ACTIVE" data-angle="124" role="button" tabindex="0" aria-pressed="false" aria-label="S1B System (s1barch), Dotfiles, HOST &amp; LINUX, ACTIVE ring">
+            <circle class="eco-node-hit" cx="168.3" cy="396.0" r="16"/>
+            <circle class="eco-node-target" cx="168.3" cy="396.0" r="13"/>
+            <circle class="eco-node-halo" cx="168.3" cy="396.0" r="9"/>
+            <circle class="eco-node-dot" cx="168.3" cy="396.0" r="5"/>
+            <text class="eco-node-label" x="156.3" y="400.0" text-anchor="end">s1barch</text>
+          </g>
+          <g class="eco-node" data-eco-node="dotfiles-s1b" data-title="Dotfiles S1B" data-summary="Arch Linux dotfiles with Eco-Workflow system (context-aware session orchestration). DWM/Picom, Zellij/Tmux, Doom Emacs, Neovim Lua, Fish/Zsh." data-tags="Dotfiles|Arch Linux|DWM|Terminal Config" data-url="/projects/dotfiles-s1b/" data-cta="Open project" data-cat="dotfiles" data-sector="HOST &amp; LINUX" data-ring="LABS" data-angle="90" role="button" tabindex="0" aria-pressed="false" aria-label="Dotfiles S1B, Dotfiles, HOST &amp; LINUX, LABS ring">
+            <circle class="eco-node-hit" cx="260.0" cy="472.0" r="16"/>
+            <circle class="eco-node-target" cx="260.0" cy="472.0" r="13"/>
+            <circle class="eco-node-halo" cx="260.0" cy="472.0" r="9"/>
+            <circle class="eco-node-dot" cx="260.0" cy="472.0" r="5"/>
+            <text class="eco-node-label" x="260.0" y="492.0" text-anchor="middle">Dotfiles S1B</text>
+          </g>
+          <g class="eco-node" data-eco-node="liveysupplychain" data-title="Livey Supply Chain" data-summary="Composer supply chain security toolkit with LiveyScore v3 multi-vector scoring. Offline-first, YAML policies and threat detection." data-tags="Python|Composer|Supply Chain|LiveyScore" data-url="/projects/liveysupplychain/" data-cta="Open project" data-cat="tooling" data-sector="APP &amp; GUARDRAILS" data-ring="CORE" data-angle="172" role="button" tabindex="0" aria-pressed="false" aria-label="Livey Supply Chain, Tooling, APP &amp; GUARDRAILS, CORE ring">
+            <circle class="eco-node-hit" cx="157.0" cy="274.5" r="16"/>
+            <circle class="eco-node-target" cx="157.0" cy="274.5" r="13"/>
+            <circle class="eco-node-halo" cx="157.0" cy="274.5" r="9"/>
+            <circle class="eco-node-dot" cx="157.0" cy="274.5" r="5"/>
+            <text class="eco-node-label" x="145.0" y="272.5" text-anchor="end">Livey Supply</text>
+            <text class="eco-node-label" x="145.0" y="284.5" text-anchor="end">Chain</text>
+          </g>
+          <g class="eco-node" data-eco-node="laravel-secure-baseline" data-title="Laravel Secure Baseline" data-summary="Automated Laravel security scanner catching misconfigurations before production: APP_DEBUG/APP_KEY, CORS, session security, headers and route exposure." data-tags="PHP|Laravel|Scanner|Configuration Audit" data-url="/projects/laravel-secure-baseline/" data-cta="Open project" data-cat="labs" data-sector="APP &amp; GUARDRAILS" data-ring="ACTIVE" data-angle="150" role="button" tabindex="0" aria-pressed="false" aria-label="Laravel Secure Baseline, Defensive Labs, APP &amp; GUARDRAILS, ACTIVE ring">
+            <circle class="eco-node-hit" cx="118.0" cy="342.0" r="16"/>
+            <circle class="eco-node-target" cx="118.0" cy="342.0" r="13"/>
+            <circle class="eco-node-halo" cx="118.0" cy="342.0" r="9"/>
+            <circle class="eco-node-dot" cx="118.0" cy="342.0" r="5"/>
+            <text class="eco-node-label" x="106.0" y="342.0" text-anchor="end">Laravel Secure</text>
+            <text class="eco-node-label" x="106.0" y="354.0" text-anchor="end">Baseline</text>
+          </g>
+          <g class="eco-node" data-eco-node="lockb-xray" data-title="lockb-xray" data-summary="Rust forensic CLI for Bun&#x27;s binary lockfile (bun.lockb). Detects phantom deps, untrusted registries, suspicious resolutions and integrity mismatches." data-tags="Rust|Bun|Forensics|Supply Chain" data-url="/projects/lockb-xray/" data-cta="Open project" data-cat="tooling" data-sector="APP &amp; GUARDRAILS" data-ring="ACTIVE" data-angle="204" role="button" tabindex="0" aria-pressed="false" aria-label="lockb-xray, Tooling, APP &amp; GUARDRAILS, ACTIVE ring">
+            <circle class="eco-node-hit" cx="110.2" cy="193.3" r="16"/>
+            <circle class="eco-node-target" cx="110.2" cy="193.3" r="13"/>
+            <circle class="eco-node-halo" cx="110.2" cy="193.3" r="9"/>
+            <circle class="eco-node-dot" cx="110.2" cy="193.3" r="5"/>
+            <text class="eco-node-label" x="98.2" y="197.3" text-anchor="end">lockb-xray</text>
+          </g>
+          <g class="eco-node" data-eco-node="laravel-supply-chain-defense" data-title="Laravel Supply-Chain Defense" data-summary="Strategies for hardening PHP/Laravel projects against dependency confusion and trojanized packages in the Composer ecosystem." data-tags="PHP|Laravel|Composer|Supply Chain" data-url="/research/laravel-supply-chain-defense/" data-cta="Open note" data-cat="research" data-sector="APP &amp; GUARDRAILS" data-ring="LABS" data-angle="184" role="button" tabindex="0" aria-pressed="false" aria-label="Laravel Supply-Chain Defense, Research, APP &amp; GUARDRAILS, LABS ring">
+            <circle class="eco-node-hit" cx="48.5" cy="245.2" r="16"/>
+            <circle class="eco-node-target" cx="48.5" cy="245.2" r="13"/>
+            <circle class="eco-node-halo" cx="48.5" cy="245.2" r="9"/>
+            <circle class="eco-node-dot" cx="48.5" cy="245.2" r="5"/>
+            <text class="eco-node-label" x="62" y="214" text-anchor="start">Laravel</text>
+            <text class="eco-node-label" x="62" y="226" text-anchor="start">Supply-Chain</text>
+            <text class="eco-node-label" x="62" y="238" text-anchor="start">Defense</text>
+          </g>
+          <g class="eco-node" data-eco-node="mephala" data-title="Mephala" data-summary="Daedric honeypot with ML-powered threat intelligence. SSH/HTTP/FTP traps harvesting credentials, payloads and techniques, with classifier-backed analysis." data-tags="Python|Honeypot|FastAPI|Threat Intelligence" data-url="/projects/mephala/" data-cta="Open project" data-cat="labs" data-sector="RESEARCH &amp; LABS" data-ring="CORE" data-angle="284" role="button" tabindex="0" aria-pressed="false" aria-label="Mephala, Defensive Labs, RESEARCH &amp; LABS, CORE ring">
+            <circle class="eco-node-hit" cx="285.2" cy="159.1" r="16"/>
+            <circle class="eco-node-target" cx="285.2" cy="159.1" r="13"/>
+            <circle class="eco-node-halo" cx="285.2" cy="159.1" r="9"/>
+            <circle class="eco-node-dot" cx="285.2" cy="159.1" r="5"/>
+            <text class="eco-node-label" x="285.2" y="147.1" text-anchor="middle">Mephala</text>
+          </g>
+          <g class="eco-node" data-eco-node="rootless-escape-resilience" data-title="Rootless Escape Resilience" data-summary="An in-depth analysis of escape resilience in rootless Podman containers on Arch Linux, featuring threat modeling, stress testing and hardening." data-tags="Podman|Containers|Threat Modeling|Hardening" data-url="/research/rootless-escape-resilience/" data-cta="Open note" data-cat="research" data-sector="RESEARCH &amp; LABS" data-ring="ACTIVE" data-angle="244" role="button" tabindex="0" aria-pressed="false" aria-label="Rootless Escape Resilience, Research, RESEARCH &amp; LABS, ACTIVE ring">
+            <circle class="eco-node-hit" cx="188.1" cy="112.6" r="16"/>
+            <circle class="eco-node-target" cx="188.1" cy="112.6" r="13"/>
+            <circle class="eco-node-halo" cx="188.1" cy="112.6" r="9"/>
+            <circle class="eco-node-dot" cx="188.1" cy="112.6" r="5"/>
+            <text class="eco-node-label" x="176.1" y="112.6" text-anchor="end">Rootless Escape</text>
+            <text class="eco-node-label" x="176.1" y="124.6" text-anchor="end">Resilience</text>
+          </g>
+          <g class="eco-node" data-eco-node="podman-isolated-labs" data-title="Podman Isolated Labs" data-summary="Rootless, multi-network containers for malware analysis and secure research." data-tags="Podman|Rootless|Malware Analysis|Isolated Networks" data-url="/research/podman-isolated-labs/" data-cta="Open note" data-cat="research" data-sector="RESEARCH &amp; LABS" data-ring="LABS" data-angle="300" role="button" tabindex="0" aria-pressed="false" aria-label="Podman Isolated Labs, Research, RESEARCH &amp; LABS, LABS ring">
+            <circle class="eco-node-hit" cx="366.0" cy="76.4" r="16"/>
+            <circle class="eco-node-target" cx="366.0" cy="76.4" r="13"/>
+            <circle class="eco-node-halo" cx="366.0" cy="76.4" r="9"/>
+            <circle class="eco-node-dot" cx="366.0" cy="76.4" r="5"/>
+            <text class="eco-node-label" x="378.0" y="72.4" text-anchor="start">Podman Isolated</text>
+            <text class="eco-node-label" x="378.0" y="84.4" text-anchor="start">Labs</text>
+          </g>
+        </g>
+      </svg>
+      <ul class="eco-legend" aria-label="Node categories">
+        <li><i class="eco-key eco-key--tooling" aria-hidden="true"></i>Tooling</li>
+        <li><i class="eco-key eco-key--labs" aria-hidden="true"></i>Defensive Labs</li>
+        <li><i class="eco-key eco-key--research" aria-hidden="true"></i>Research</li>
+        <li><i class="eco-key eco-key--dotfiles" aria-hidden="true"></i>Dotfiles</li>
+      </ul>
+    </div>
+
+    <aside class="eco-inspector" aria-labelledby="eco-inspector-title" data-eco-inspector>
+      <div class="eco-insp-top">
+        <p class="eco-insp-kicker"><span>NODE INSPECTOR</span><span class="eco-insp-index" data-eco-index>01 / 13</span></p>
+        <p class="eco-insp-tele" aria-live="polite"><span class="eco-insp-sector" data-eco-sector>NET &amp; PROXY</span><span class="eco-insp-sep" aria-hidden="true">·</span><span class="eco-insp-ring" data-eco-ring>CORE RING</span></p>
+      </div>
+      <div class="eco-insp-main" aria-live="polite" aria-atomic="true">
+        <span class="eco-badge" data-eco-badge data-cat="tooling">Tooling</span>
+        <h3 class="eco-insp-title" id="eco-inspector-title" data-eco-title>Int3rceptor</h3>
+        <p class="eco-insp-summary" data-eco-summary>Rust-powered HTTP/HTTPS intercepting proxy for penetration testing, with a Vue.js UI, real-time traffic analysis and WebSocket interception.</p>
+        <ul class="eco-insp-tags" data-eco-tags aria-label="Stack and capabilities">
+          <li>Rust</li>
+          <li>Vue.js</li>
+          <li>HTTP Proxy</li>
+          <li>MITM</li>
+        </ul>
+      </div>
+      <div class="eco-insp-actions">
+        <a class="eco-cta" data-eco-cta href="/projects/int3rceptor/">Open project <span aria-hidden="true">→</span></a>
+        <button type="button" class="eco-next" data-eco-next>Next node <span aria-hidden="true">→</span></button>
+      </div>
+      <ol class="eco-list" data-eco-list aria-label="Radar nodes">
+        <li><button type="button" class="eco-list-item" data-eco-pick="int3rceptor" data-cat="tooling" aria-current="true"><i class="eco-key eco-key--tooling" aria-hidden="true"></i><span>Int3rceptor</span></button></li>
+        <li><button type="button" class="eco-list-item" data-eco-pick="qutes1b" data-cat="dotfiles"><i class="eco-key eco-key--dotfiles" aria-hidden="true"></i><span>qutes1b</span></button></li>
+        <li><button type="button" class="eco-list-item" data-eco-pick="winewarden" data-cat="labs"><i class="eco-key eco-key--labs" aria-hidden="true"></i><span>WineWarden</span></button></li>
+        <li><button type="button" class="eco-list-item" data-eco-pick="linuxjanitor" data-cat="labs"><i class="eco-key eco-key--labs" aria-hidden="true"></i><span>Linux Janitor</span></button></li>
+        <li><button type="button" class="eco-list-item" data-eco-pick="s1barch" data-cat="dotfiles"><i class="eco-key eco-key--dotfiles" aria-hidden="true"></i><span>S1B System (s1barch)</span></button></li>
+        <li><button type="button" class="eco-list-item" data-eco-pick="dotfiles-s1b" data-cat="dotfiles"><i class="eco-key eco-key--dotfiles" aria-hidden="true"></i><span>Dotfiles S1B</span></button></li>
+        <li><button type="button" class="eco-list-item" data-eco-pick="liveysupplychain" data-cat="tooling"><i class="eco-key eco-key--tooling" aria-hidden="true"></i><span>Livey Supply Chain</span></button></li>
+        <li><button type="button" class="eco-list-item" data-eco-pick="laravel-secure-baseline" data-cat="labs"><i class="eco-key eco-key--labs" aria-hidden="true"></i><span>Laravel Secure Baseline</span></button></li>
+        <li><button type="button" class="eco-list-item" data-eco-pick="lockb-xray" data-cat="tooling"><i class="eco-key eco-key--tooling" aria-hidden="true"></i><span>lockb-xray</span></button></li>
+        <li><button type="button" class="eco-list-item" data-eco-pick="laravel-supply-chain-defense" data-cat="research"><i class="eco-key eco-key--research" aria-hidden="true"></i><span>Laravel Supply-Chain Defense</span></button></li>
+        <li><button type="button" class="eco-list-item" data-eco-pick="mephala" data-cat="labs"><i class="eco-key eco-key--labs" aria-hidden="true"></i><span>Mephala</span></button></li>
+        <li><button type="button" class="eco-list-item" data-eco-pick="rootless-escape-resilience" data-cat="research"><i class="eco-key eco-key--research" aria-hidden="true"></i><span>Rootless Escape Resilience</span></button></li>
+        <li><button type="button" class="eco-list-item" data-eco-pick="podman-isolated-labs" data-cat="research"><i class="eco-key eco-key--research" aria-hidden="true"></i><span>Podman Isolated Labs</span></button></li>
+      </ol>
+      <noscript><p class="eco-noscript">Enable JavaScript to filter and inspect nodes. All nodes: <a href="/projects/int3rceptor/">Int3rceptor</a> · <a href="/projects/qutes1b/">qutes1b</a> · <a href="/projects/winewarden/">WineWarden</a> · <a href="/projects/linuxjanitor/">Linux Janitor</a> · <a href="/projects/s1barch/">S1B System (s1barch)</a> · <a href="/projects/dotfiles-s1b/">Dotfiles S1B</a> · <a href="/projects/liveysupplychain/">Livey Supply Chain</a> · <a href="/projects/laravel-secure-baseline/">Laravel Secure Baseline</a> · <a href="/projects/lockb-xray/">lockb-xray</a> · <a href="/research/laravel-supply-chain-defense/">Laravel Supply-Chain Defense</a> · <a href="/projects/mephala/">Mephala</a> · <a href="/research/rootless-escape-resilience/">Rootless Escape Resilience</a> · <a href="/research/podman-isolated-labs/">Podman Isolated Labs</a></p></noscript>
+    </aside>
+  </div>
+
+</section>

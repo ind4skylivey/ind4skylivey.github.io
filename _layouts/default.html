@@ -24,10 +24,11 @@
     {%- elsif page.url == "/contact/" -%}{%- assign section = "contact" -%}
     {%- endif %}
     <header class="site-header" id="site-header">
+      <canvas class="hdr-binary-canvas" id="hdr-binary-canvas" aria-hidden="true"></canvas>
       <div class="container nav">
         <a class="brand" href="/">
           <span class="brand-main">LIVEY</span>
-          <span class="brand-sub">// ind4skylivey</span>
+          <span class="brand-sub"><span class="brand-separator" aria-hidden="true">//</span>ind4skylivey</span>
         </a>
         <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
           <span class="nav-toggle-bars" aria-hidden="true"></span>
@@ -40,6 +41,7 @@
           <a href="/about/"{% if section == "about" %} class="is-active" aria-current="page"{% endif %}>About</a>
           <a href="/contact/"{% if section == "contact" %} class="is-active" aria-current="page"{% endif %}>Contact</a>
           <button class="nav-kbd" type="button" data-cmd-open aria-label="Open command palette (Ctrl K)">Ctrl K</button>
+          <button class="nav-kbd nav-binary hdr-binary-desktop is-muted" type="button" id="hdr-binary-toggle" aria-pressed="false" aria-controls="hdr-binary-canvas" aria-label="Toggle binary header effect" title="Binary header effect (01)"><span aria-hidden="true">01</span></button>
         </nav>
       </div>
     </header>
@@ -115,6 +117,8 @@
     <script src="/assets/js/hud.js?v=6" defer></script>
     <script src="/assets/js/explore.js?v=2" defer></script>
     <script src="/assets/js/defense-machine.js?v=1" defer></script>
+    <script src="/assets/js/ecosystem-radar.js?v=1" defer></script>
+    <script src="/assets/js/header-binary.js?v=3" defer></script>
     <script>
       const prefersReducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
