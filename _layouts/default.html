@@ -41,12 +41,14 @@
           <a href="/about/"{% if section == "about" %} class="is-active" aria-current="page"{% endif %}>About</a>
           <a href="/contact/"{% if section == "contact" %} class="is-active" aria-current="page"{% endif %}>Contact</a>
           <button class="nav-kbd" type="button" data-cmd-open aria-label="Open command palette (Ctrl K)">Ctrl K</button>
-          <button class="nav-kbd nav-binary hdr-binary-desktop is-muted" type="button" id="hdr-binary-toggle" aria-pressed="false" aria-controls="hdr-binary-canvas" aria-label="Toggle binary header effect" title="Binary header effect (01)"><span aria-hidden="true">01</span></button>
+          <button class="nav-kbd nav-binary hdr-binary-desktop is-muted" type="button" id="hdr-binary-toggle" aria-pressed="false" aria-controls="hdr-binary-canvas ftr-binary-canvas" aria-label="Toggle binary header and footer effect" title="Binary header and footer effect (01)"><span aria-hidden="true">01</span></button>
         </nav>
       </div>
     </header>
     <main class="container main" id="main" tabindex="-1">{% if page.collection == "research" and page.date %}<p class="note-meta">Research · <time datetime="{{ page.date | date: '%Y-%m-%d' }}">{{ page.date | date: "%b %-d, %Y" }}</time></p>{% endif %}{{ content }}</main>
     <footer class="site-footer">
+      {%- include footer-wired.html %}
+      <canvas class="ftr-binary-canvas" id="ftr-binary-canvas" aria-hidden="true"></canvas>
       <div class="container footer-grid">
         <div class="footer-brand">
           <span class="brand-main">LIVEY</span>
@@ -66,8 +68,15 @@
             <li><a href="https://github.com/ind4skylivey" target="_blank" rel="noopener">GitHub</a></li>
             <li><a href="https://github.com/S1b-Team" target="_blank" rel="noopener">S1B Gr0up on GitHub</a></li>
             <li><a href="mailto:ind4skylivey@proton.me">Email</a></li>
-            <li><a href="/feed.xml">RSS</a></li>
           </ul>
+        </div>
+        <div class="footer-uplink">
+          <h2 class="footer-title" id="footer-uplink-title">Signal / Uplink</h2>
+          <div class="footer-uplink-card" aria-labelledby="footer-uplink-title">
+            <p class="footer-uplink-kicker"><span class="footer-uplink-dot" aria-hidden="true"></span>Channel open</p>
+            <a class="footer-uplink-cta" href="/contact/">Establish Uplink <span aria-hidden="true">&rarr;</span></a>
+            <button type="button" class="footer-top" data-footer-top aria-label="Back to top"><span aria-hidden="true">&uarr;</span> TOP</button>
+          </div>
         </div>
       </div>
       <div class="container footer-bottom">
@@ -114,11 +123,11 @@
     </script>
     {%- endif %}
     <script src="/assets/js/main.js?v=7"></script>
-    <script src="/assets/js/hud.js?v=6" defer></script>
+    <script src="/assets/js/hud.js?v=7" defer></script>
     <script src="/assets/js/explore.js?v=2" defer></script>
     <script src="/assets/js/defense-machine.js?v=1" defer></script>
     <script src="/assets/js/ecosystem-radar.js?v=1" defer></script>
-    <script src="/assets/js/header-binary.js?v=3" defer></script>
+    <script src="/assets/js/header-binary.js?v=4" defer></script>
     <script>
       const prefersReducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 

@@ -1,18 +1,14 @@
-/* Optional binary rain contained within the site header. No dependencies. */
+/* Optional binary rain contained within the site header and footer. No dependencies. */
 (function () {
   "use strict";
 
-  function init() {
-    var header = document.getElementById("site-header");
-    var canvas = document.getElementById("hdr-binary-canvas");
-    var toggle = document.getElementById("hdr-binary-toggle");
-    if (!header || !canvas || !toggle) return;
+  /* Shared binary rain renderer used by the header and footer. */
+  function createRain(container, canvas, motion, trackVisibility) {
     var ctx = canvas.getContext("2d");
-    if (!ctx) return;
+    if (!ctx) return null;
 
-    var KEY = "s1b_binary_hdr";
-    var motion = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
     var enabled = false;
+    var visible = !trackVisibility || !window.IntersectionObserver;
     var frame = 0;
     var lastTime = 0;
     var width = 0;
@@ -24,21 +20,7 @@
     var headFont = "";
     var headColors = [];
     var clearTimer = 0;
-    var dprQuery = null;
     var LINE = 12;
-
-    var desktopSfx = header.querySelector(".hud-sfx-desktop");
-    if (desktopSfx) desktopSfx.insertAdjacentElement("afterend", toggle);
-
-    var mobile = toggle.cloneNode(true);
-    mobile.id = "hdr-binary-toggle-mobile";
-    mobile.classList.remove("hdr-binary-desktop");
-    mobile.classList.add("hdr-binary-mobile");
-    var mobileSfx = header.querySelector(".hud-sfx-mobile");
-    var menu = header.querySelector(".nav-toggle");
-    if (mobileSfx) mobileSfx.insertAdjacentElement("afterend", mobile);
-    else if (menu && menu.parentNode) menu.parentNode.insertBefore(mobile, menu);
-    var buttons = [toggle, mobile];
 
     function bit() { return Math.random() < 0.5 ? "0" : "1"; }
 
@@ -82,8 +64,12 @@
       ctx.clearRect(0, 0, canvas.width, canvas.height);
     }
 
+    function canDraw() {
+      return enabled && !document.hidden && (visible || reduced());
+    }
+
     function draw() {
-      if (!enabled || document.hidden || !width || !height) return;
+      if (!canDraw() || !width || !height) return;
       clear();
       ctx.setTransform(canvas.width / width, 0, 0, canvas.height / height, 0, 0);
       ctx.font = font;
@@ -119,8 +105,9 @@
     }
 
     function resize() {
-      var w = header.clientWidth;
-      var h = header.clientHeight;
+      if (trackVisibility && !visible && !reduced()) return;
+      var w = container.clientWidth;
+      var h = container.clientHeight;
       var nextDpr = window.devicePixelRatio || 1;
       if (w === width && h === height && nextDpr === dpr && canvas.width === Math.round(w * dpr) && canvas.height === Math.round(h * dpr)) return;
       var sameWidth = w === width && h === height;
@@ -141,13 +128,14 @@
       if (frame) window.cancelAnimationFrame(frame);
       frame = 0;
       lastTime = 0;
+      if (trackVisibility) container.classList.remove("ftr-in-view");
     }
 
     function reduced() { return !!(motion && motion.matches); }
 
     function tick(now) {
       frame = 0;
-      if (!enabled || document.hidden || reduced()) return;
+      if (!enabled || !visible || document.hidden || reduced()) return;
       if (!lastTime) {
         lastTime = now;
       } else if (now - lastTime >= 1000 / 30) {
@@ -167,31 +155,109 @@
       }
       frame = window.requestAnimationFrame(tick);
     }
-
-    function sync() {
+    function sync(next) {
+      enabled = next;
       stop();
+      if (trackVisibility) container.classList.toggle("ftr-in-view", next && visible && !document.hidden);
       if (clearTimer) {
         window.clearTimeout(clearTimer);
         clearTimer = 0;
       }
-      header.classList.toggle("hdr-binary-on", enabled);
-      buttons.forEach(function (btn) {
-        btn.setAttribute("aria-pressed", enabled ? "true" : "false");
-        btn.classList.toggle("is-muted", !enabled);
-      });
       canvas.classList.toggle("is-active", enabled);
       if (!enabled) {
-        if (reduced()) clear();
+        if (reduced() || getComputedStyle(canvas).opacity === "0") clear();
         else clearTimer = window.setTimeout(function () {
           clearTimer = 0;
           if (!enabled) clear();
         }, 260);
         return;
       }
+      if (!canDraw()) return;
       readTheme();
       resize();
       draw();
-      if (!document.hidden && !reduced()) frame = window.requestAnimationFrame(tick);
+      if (visible && !document.hidden && !reduced()) frame = window.requestAnimationFrame(tick);
+    }
+
+    function refreshTheme() {
+      if (!canDraw()) return;
+      readTheme();
+      draw();
+    }
+
+    function onResize() {
+      if (canDraw()) resize();
+    }
+
+    canvas.addEventListener("transitionend", function (e) {
+      if (e.target === canvas && e.propertyName === "opacity" && !enabled) clear();
+    });
+
+    if (trackVisibility && window.IntersectionObserver) {
+      new IntersectionObserver(function (entries) {
+        var next = entries[entries.length - 1].isIntersecting;
+        if (next === visible) return;
+        visible = next;
+        if (enabled) sync(true);
+      }).observe(container);
+    }
+
+    if (window.ResizeObserver) new ResizeObserver(onResize).observe(container);
+
+    return {
+      sync: sync,
+      stop: stop,
+      refreshTheme: refreshTheme,
+      onResize: onResize
+    };
+  }
+
+  function init() {
+    var header = document.getElementById("site-header");
+    var canvas = document.getElementById("hdr-binary-canvas");
+    var toggle = document.getElementById("hdr-binary-toggle");
+    if (!header || !canvas || !toggle) return;
+
+    var KEY = "s1b_binary_hdr";
+    var motion = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
+    var enabled = false;
+    var dprQuery = null;
+    var headerRain = createRain(header, canvas, motion, false);
+    if (!headerRain) return;
+    var rains = [headerRain];
+    var footerCanvas = document.getElementById("ftr-binary-canvas");
+    var footer = footerCanvas && footerCanvas.closest(".site-footer");
+    if (footer) {
+      var footerRain = createRain(footer, footerCanvas, motion, true);
+      if (footerRain) rains.push(footerRain);
+    }
+
+    var desktopSfx = header.querySelector(".hud-sfx-desktop");
+    if (desktopSfx) desktopSfx.insertAdjacentElement("afterend", toggle);
+
+    var mobile = toggle.cloneNode(true);
+    mobile.id = "hdr-binary-toggle-mobile";
+    mobile.classList.remove("hdr-binary-desktop");
+    mobile.classList.add("hdr-binary-mobile");
+    var mobileSfx = header.querySelector(".hud-sfx-mobile");
+    var menu = header.querySelector(".nav-toggle");
+    if (mobileSfx) mobileSfx.insertAdjacentElement("afterend", mobile);
+    else if (menu && menu.parentNode) menu.parentNode.insertBefore(mobile, menu);
+    var buttons = [toggle, mobile];
+
+    function forEachRain(action) {
+      rains.forEach(function (rain) { rain[action](); });
+    }
+
+    function stop() { forEachRain("stop"); }
+
+    function sync() {
+      header.classList.toggle("hdr-binary-on", enabled);
+      buttons.forEach(function (btn) {
+        btn.setAttribute("aria-pressed", enabled ? "true" : "false");
+        btn.classList.toggle("is-muted", !enabled);
+      });
+      rains.forEach(function (rain) { rain.sync(enabled); });
     }
 
     try { enabled = localStorage.getItem(KEY) === "on"; } catch (e) {}
@@ -201,23 +267,17 @@
         enabled = !enabled;
         try { localStorage.setItem(KEY, enabled ? "on" : "off"); } catch (e) {}
         sync();
-        if (!enabled && (reduced() || getComputedStyle(canvas).opacity === "0")) clear();
       });
-    });
-
-    canvas.addEventListener("transitionend", function (e) {
-      if (e.target === canvas && e.propertyName === "opacity" && !enabled) clear();
     });
 
     document.addEventListener("visibilitychange", sync);
 
     new MutationObserver(function () {
-      readTheme();
-      if (enabled) draw();
+      forEachRain("refreshTheme");
     }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
 
     function onResize() {
-      if (enabled) resize();
+      forEachRain("onResize");
       watchDpr();
     }
 
@@ -236,8 +296,6 @@
         else if (media.addListener) media.addListener(onResize);
       }
     }
-
-    if (window.ResizeObserver) new ResizeObserver(onResize).observe(header);
     window.addEventListener("resize", onResize);
     watchDpr();
 
@@ -250,15 +308,15 @@
       if (e.key !== KEY && e.key !== null) return;
       enabled = e.newValue === "on";
       sync();
-      if (!enabled && reduced()) clear();
     });
 
     window.addEventListener("pagehide", stop);
     window.addEventListener("pageshow", function (e) { if (e.persisted) sync(); });
 
     if (document.fonts && document.fonts.ready) {
-      document.fonts.ready.then(function () { if (enabled) { readTheme(); draw(); } });
+      document.fonts.ready.then(function () { forEachRain("refreshTheme"); });
     }
+
 
     document.addEventListener("s1b:binary-set", function (e) {
       if (!e.detail || typeof e.detail.enabled !== "boolean") return;
