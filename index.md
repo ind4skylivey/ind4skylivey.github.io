@@ -18,6 +18,21 @@ home_research: laravel-supply-chain-defense
       <a class="home-btn home-btn--primary" href="/projects/">View case files</a>
       <a class="home-btn home-btn--ghost" href="/research/">Read research</a>
     </div>
+    <div class="hero-master">
+      <button type="button" role="switch" aria-checked="false" aria-label="Toggle sound and binary header effects" class="hero-master-switch" id="hero-master-switch" title="Toggle sound and binary header effects">
+        <span class="hero-master-housing" aria-hidden="true">
+          <span class="hero-master-track">
+            <span class="hero-master-mark">I</span>
+            <span class="hero-master-thumb"><i></i><i></i><i></i><i></i></span>
+          </span>
+        </span>
+        <span class="hero-master-readout" aria-hidden="true">
+          <span class="hero-master-led"></span>
+          <span class="hero-master-label">PWR <span class="hero-master-sep">//</span> ♪ + 01</span>
+          <span class="hero-master-state">OFF</span>
+        </span>
+      </button>
+    </div>
   </div>
   <div class="home-art home-portrait" data-portrait>
     <picture class="portrait-picture">
@@ -88,6 +103,8 @@ home_research: laravel-supply-chain-defense
     {%- endfor %}
   </div>
 </section>
+
+{% include ecosystem-radar.html %}
 
 <section class="home-section" aria-labelledby="home-log">
   <h2 id="home-log" class="sr-only">Latest writing and research</h2>
