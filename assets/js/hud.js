@@ -869,20 +869,24 @@
     dot.className = "hud-telemetry-dot";
     dot.setAttribute("aria-hidden", "true");
     var text = document.createElement("span");
-    text.textContent = routeLabel(window.location.pathname) + " · ONLINE";
-    var engine = document.createElement("span");
-    engine.className = "hud-telemetry-engine";
+    text.textContent = "ONLINE · IN THE WIRED";
     pill.appendChild(dot);
     pill.appendChild(text);
-    pill.appendChild(engine);
     bottom.appendChild(pill);
-    function refreshEngine() {
-      var label = fxLabel();
-      engine.textContent = label ? "· " + label : "";
-      engine.hidden = !label;
-    }
-    fx.listeners.push(refreshEngine);
-    refreshEngine();
+  }
+
+  /* ---------- Footer: back to top ---------- */
+  function initFooterTop() {
+    var btn = document.querySelector("[data-footer-top]");
+    if (!btn) return;
+    btn.addEventListener("click", function () {
+      var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      window.scrollTo({ top: 0, left: 0, behavior: reduce ? "auto" : "smooth" });
+      var brand = document.querySelector(".site-header .brand");
+      if (brand) {
+        try { brand.focus({ preventScroll: true }); } catch (e) { brand.focus(); }
+      }
+    });
   }
 
   /* ---------- Spotlight ---------- */
@@ -1921,6 +1925,7 @@
     initPageTerminal();
     initDock();
     initTelemetry();
+    initFooterTop();
     initSpotlight();
     initCanvas();
     initWiretap();
