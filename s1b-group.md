@@ -35,10 +35,12 @@ permalink: /s1b-group/
   </div>
   <div class="grid">
     <div class="card glass-panel">
+      {% include chamfer-frame.html %}
       <h3>The Mission</h3>
       <p>To demystify the "black box" of modern infrastructure. We believe that true security comes from understanding the attack surface better than the adversary.</p>
     </div>
     <div class="card glass-panel">
+      {% include chamfer-frame.html %}
       <h3>Our Ethics</h3>
       <p><strong>Knowledge is neutral; intent is everything.</strong> We operate strictly within authorized boundaries, using advanced offensive techniques solely to expose vulnerabilities before they can be exploited maliciously.</p>
     </div>
@@ -54,6 +56,7 @@ permalink: /s1b-group/
   </div>
 
   <div class="card glass-panel" style="border-color: rgba(0, 242, 195, 0.4);">
+      {% include chamfer-frame.html %}
     <div class="feature-content">
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
         <h3 class="glitch-hover" data-text="Int3rceptor" style="margin: 0; font-size: 24px; color: var(--accent-2);">Int3rceptor</h3>
@@ -77,6 +80,7 @@ permalink: /s1b-group/
   </div>
 
   <div class="card" style="margin-top: 24px; opacity: 0.7;">
+      {% include chamfer-frame.html %}
     <h3>Other Private Assets</h3>
     <p>
       We maintain a suite of specialized tools kept private to prevent misuse. These include advanced fuzzers, custom exploit kits, and OSINT aggregators designed for high-value target analysis.

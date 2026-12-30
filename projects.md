@@ -47,6 +47,7 @@ permalink: /projects/
   <div class="tools">
   {% for p in community %}
     <a class="tool" href="{{ p.url }}">
+      {% include chamfer-frame.html %}
       <span class="tool-name">{{ p.title }}</span>
       <span class="tool-desc">{{ p.description | truncatewords: 14 }}</span>
       <span class="tool-meta">
@@ -70,6 +71,7 @@ permalink: /projects/
 <div class="grid">
 {% for p in sidequests %}
   <div class="card">
+    {% include chamfer-frame.html %}
     <h3><a href="{{ p.url }}">{{ p.title }}</a></h3>
     <p>{{ p.description }}</p>
     {% include project-badges.html project=p %}

@@ -68,6 +68,36 @@ main,
 .hud-spot:focus-within::after {
   opacity: 1;
 }
+/* The hero has no card boundary: let its glow fade out across the viewport. */
+.home-hero.hud-spot::after {
+  position: fixed;
+  inset: 0;
+  border-radius: 0;
+  background:
+    radial-gradient(
+      220px circle at var(--hero-spot-x, -1000px) var(--hero-spot-y, -1000px),
+      rgba(var(--cyan-rgb), 0.12) 0%,
+      rgba(var(--magenta-rgb), 0.06) 30%,
+      rgba(var(--magenta-rgb), 0.025) 58%,
+      rgba(var(--magenta-rgb), 0) 82%,
+      transparent 100%
+    );
+}
+html[data-theme="light"] .home-hero.hud-spot::after {
+  background:
+    radial-gradient(
+      220px circle at var(--hero-spot-x, -1000px) var(--hero-spot-y, -1000px),
+      rgba(var(--cyan-rgb), 0.075) 0%,
+      rgba(var(--magenta-rgb), 0.04) 30%,
+      rgba(var(--magenta-rgb), 0.015) 58%,
+      rgba(var(--magenta-rgb), 0) 82%,
+      transparent 100%
+    );
+}
+.home-hero.hud-spot:focus-within:not(:hover)::after {
+  opacity: 0;
+}
+
 .hud-spot {
   --mx: 50%;
   --my: 50%;

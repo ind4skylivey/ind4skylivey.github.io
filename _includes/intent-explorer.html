@@ -1,0 +1,47 @@
+{%- comment -%}
+  Explore by intent. Each project and research note gets one or more intents:
+  tooling, labs (defensive labs), research, dotfiles.
+{%- endcomment -%}
+{%- assign dotfiles_slugs = "dotfiles-s1b,zed-ultimate-config,s1barch" | split: "," -%}
+{%- assign lab_slugs = "mephala,tenebrinet-v2,winewarden,livey-notebook-docker,laravel-secure-baseline,s1b-passport-guard" | split: "," -%}
+{%- assign lab_research = "container-based-honeylabs,podman-isolated-labs,malware-behavior-baseline-dataset,rootless-escape-resilience,offensive-network-simulation" | split: "," -%}
+<section class="intent" id="explore" aria-labelledby="intent-label" data-intent-root>
+  <div class="intent-bar" role="group" aria-labelledby="intent-label">
+    <span class="intent-label" id="intent-label">Explore by...</span>
+    <button type="button" class="intent-btn" data-intent="all" aria-pressed="true">All</button>
+    <button type="button" class="intent-btn" data-intent="tooling" aria-pressed="false">Tooling <span class="intent-count" data-intent-count="tooling"></span></button>
+    <button type="button" class="intent-btn" data-intent="labs" aria-pressed="false">Defensive Labs <span class="intent-count" data-intent-count="labs"></span></button>
+    <button type="button" class="intent-btn" data-intent="research" aria-pressed="false">Research <span class="intent-count" data-intent-count="research"></span></button>
+    <button type="button" class="intent-btn" data-intent="dotfiles" aria-pressed="false">Dotfiles <span class="intent-count" data-intent-count="dotfiles"></span></button>
+  </div>
+  <p class="intent-status" data-intent-status aria-live="polite"></p>
+  <ul class="intent-results" data-intent-results hidden>
+    {%- assign sorted_projects = site.projects | sort: "title" -%}
+    {%- for p in sorted_projects -%}
+      {%- assign intents = "tooling" -%}
+      {%- if dotfiles_slugs contains p.slug -%}{%- assign intents = "dotfiles" -%}
+      {%- elsif lab_slugs contains p.slug -%}{%- assign intents = "labs" -%}
+      {%- endif -%}
+      {%- if p.status == "research" -%}{%- assign intents = intents | append: " research" -%}{%- endif -%}
+    <li class="intent-item" data-intents="{{ intents }}" data-kind="project">
+      {% include chamfer-frame.html %}
+      <a class="intent-link" href="{{ p.url }}">
+        <span class="intent-name">{{ p.title }}</span>
+        <span class="intent-meta">{{ p.case_id | default: p.section | default: "project" }}{% if p.status %} · {{ p.status }}{% endif %}</span>
+      </a>
+    </li>
+    {%- endfor %}
+    {%- assign sorted_research = site.research | sort: "date" | reverse -%}
+    {%- for r in sorted_research -%}
+      {%- assign intents = "research" -%}
+      {%- if lab_research contains r.slug -%}{%- assign intents = "research labs" -%}{%- endif -%}
+    <li class="intent-item" data-intents="{{ intents }}" data-kind="research">
+      {% include chamfer-frame.html %}
+      <a class="intent-link" href="{{ r.url }}">
+        <span class="intent-name">{{ r.title }}</span>
+        <span class="intent-meta">research · {{ r.date | date: "%Y.%m" }}</span>
+      </a>
+    </li>
+    {%- endfor %}
+  </ul>
+</section>

@@ -893,6 +893,13 @@
     targets.forEach(function (el) { el.classList.add("hud-spot"); });
     var queued = false;
     var lastEvent = null;
+    var hero = document.querySelector(".home-hero.hud-spot");
+
+    function updateHeroGlow(ev) {
+      if (!hero || !ev) return;
+      hero.style.setProperty("--hero-spot-x", ev.clientX + "px");
+      hero.style.setProperty("--hero-spot-y", ev.clientY + "px");
+    }
     document.addEventListener("pointermove", function (e) {
       if (e.pointerType && e.pointerType !== "mouse" && e.pointerType !== "pen") return;
       lastEvent = e;
@@ -902,6 +909,7 @@
         queued = false;
         var ev = lastEvent;
         if (!ev) return;
+        updateHeroGlow(ev);
         targets.forEach(function (el) {
           var r = el.getBoundingClientRect();
           if (ev.clientX < r.left - 40 || ev.clientX > r.right + 40 || ev.clientY < r.top - 40 || ev.clientY > r.bottom + 40) return;
@@ -910,6 +918,13 @@
         });
       });
     }, { passive: true });
+
+    if (hero) {
+      hero.addEventListener("pointerenter", function (e) {
+        lastEvent = e;
+        updateHeroGlow(e);
+      }, { passive: true });
+    }
   }
 
   /* ---------- Signal field: Blood -> WebAssembly simulation + WebGL2 renderer ---------- */

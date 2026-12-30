@@ -1,6 +1,7 @@
 {%- assign p = include.project -%}
 {%- assign thumb_file = site.static_files | where: "path", p.thumb | first -%}
-<article class="case{% if p.status == 'research' %} case--research{% endif %}">
+<article class="case{% if p.status == 'research' %} case--research{% endif %}" data-slug="{{ p.slug }}">
+  {% include chamfer-frame.html %}
   <div class="case-thumb">
     {%- if thumb_file %}
     <img src="{{ p.thumb }}" width="1200" height="675" loading="lazy" decoding="async" alt="{{ p.thumb_alt | default: p.title | escape }}">
@@ -8,7 +9,9 @@
     <div class="case-tid"><small>case file</small>{{ p.case_id }}</div>
   </div>
   <div class="case-body">
-    <div class="case-id"><span>{{ p.category }}</span><span class="case-status">● {{ p.status }}</span></div>
+    <div class="case-id"><span>{{ p.category }}</span>
+    <span class="chamfer-meter" aria-hidden="true">{%- assign lvl = 4 -%}{%- if p.status == "active" -%}{%- assign lvl = 5 -%}{%- elsif p.status == "research" -%}{%- assign lvl = 3 -%}{%- elsif p.status == "in-build" -%}{%- assign lvl = 2 -%}{%- endif -%}{% for i in (1..6) %}<i{% if i <= lvl %} class="is-on"{% endif %}></i>{% endfor %}</span>
+    <span class="case-status">● {{ p.status }}</span></div>
     <h3><a href="{{ p.url }}">{{ p.title }}</a></h3>
     <dl class="case-sheet">
       <dt>PROBLEM</dt><dd>{{ p.problem }}</dd>
