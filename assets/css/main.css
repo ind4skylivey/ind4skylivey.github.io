@@ -2618,6 +2618,28 @@ html[data-theme="light"] .btn {
 html[data-theme="light"] .btn-primary {
   box-shadow: 0 4px 14px rgba(225, 0, 76, 0.25);
 }
+/* Filled buttons: override the light-mode link colors while preserving outline variants. */
+html[data-theme="light"] .btn:not(.btn-outline, .btn-primary) {
+  background: linear-gradient(135deg, #86198f, #115e59);
+  color: #ffffff;
+  text-shadow: 0 1px 1px rgba(24, 16, 32, 0.25);
+}
+html[data-theme="light"] .btn:not(.btn-outline, .btn-primary):is(:hover, :active) {
+  background: linear-gradient(135deg, #701a75, #134e4a);
+  color: #ffffff;
+}
+html[data-theme="light"] .btn.btn-primary {
+  background: linear-gradient(135deg, #be123c, #9f1239);
+  color: #ffffff;
+  text-shadow: 0 1px 1px rgba(24, 16, 32, 0.25);
+}
+/* Keep dark-mode filled buttons readable on hover. */
+html:not([data-theme="light"]) a.btn:not(.btn-outline, .btn-primary):hover {
+  color: #050509;
+}
+html:not([data-theme="light"]) a.btn.btn-primary:hover {
+  color: #ffffff;
+}
 html[data-theme="light"] .home-btn--primary {
   color: #ffffff;
 }
