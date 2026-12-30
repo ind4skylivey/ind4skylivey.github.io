@@ -74,6 +74,8 @@ home_research: laravel-supply-chain-defense
 
 {% include intent-explorer.html %}
 
+{% include defense-machine.html %}
+
 <section class="home-section" aria-labelledby="home-cases">
   <div class="section-rule">
     <h2 id="home-cases">Case files</h2><span class="rule" aria-hidden="true"></span>

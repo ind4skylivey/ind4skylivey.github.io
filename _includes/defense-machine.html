@@ -1,0 +1,232 @@
+{%- comment -%}
+  Defense Machine: interactive PCB that traces four defensive pipelines.
+  Each input signal bus is coupled 1:1 with an output stage:
+    0 NET · HTTP/TLS  -> INSPECT
+    1 HOST · LINUX    -> HARDEN
+    2 APP · BOUNDARY  -> VERIFY
+    3 SUPPLY · DEPS   -> DETECT
+  Every call to action points to an existing page on this site.
+{%- endcomment -%}
+<section class="defense-machine" id="defense-machine" aria-labelledby="dm-title" data-dm data-dm-route="0">
+  {% include chamfer-frame.html %}
+
+  <header class="dm-head">
+    <div class="dm-heading">
+      <p class="dm-kicker" aria-hidden="true">PCB · S1B-CORE rev.2</p>
+      <h2 class="dm-title" id="dm-title">Defense Machine</h2>
+      <p class="dm-sub">Interactive defensive pipeline. Click any bus, core, or stage to trace how signals turn into verifiable controls.</p>
+    </div>
+    <div class="dm-actions">
+      <span class="dm-status" data-dm-status><i class="dm-status-led" aria-hidden="true"></i><span data-dm-status-text>STANDBY · ROUTE 01</span></span>
+      <button type="button" class="dm-run" data-dm-run>
+        <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2 8h3l1.5-4 3 8L11 8h3"/></svg>
+        Run pulse
+      </button>
+    </div>
+  </header>
+
+  <div class="dm-board">
+    <div class="dm-col dm-col--in" role="group" aria-labelledby="dm-in-label">
+      <p class="dm-col-label" id="dm-in-label"><span>Input signal buses</span><span aria-hidden="true">J1</span></p>
+      <button type="button" class="dm-node dm-node--in" data-dm-bus="0" aria-pressed="true">
+        <span class="dm-led" aria-hidden="true"></span>
+        <span class="dm-node-text"><span class="dm-code">NET · HTTP/TLS</span><span class="dm-label">Proxy &amp; traffic inspection</span></span>
+        <span class="dm-pin" aria-hidden="true">01</span>
+      </button>
+      <button type="button" class="dm-node dm-node--in" data-dm-bus="1" aria-pressed="false">
+        <span class="dm-led" aria-hidden="true"></span>
+        <span class="dm-node-text"><span class="dm-code">HOST · LINUX</span><span class="dm-label">System hygiene &amp; hardening</span></span>
+        <span class="dm-pin" aria-hidden="true">02</span>
+      </button>
+      <button type="button" class="dm-node dm-node--in" data-dm-bus="2" aria-pressed="false">
+        <span class="dm-led" aria-hidden="true"></span>
+        <span class="dm-node-text"><span class="dm-code">APP · BOUNDARY</span><span class="dm-label">Authz, validation &amp; guardrails</span></span>
+        <span class="dm-pin" aria-hidden="true">03</span>
+      </button>
+      <button type="button" class="dm-node dm-node--in" data-dm-bus="3" aria-pressed="false">
+        <span class="dm-led" aria-hidden="true"></span>
+        <span class="dm-node-text"><span class="dm-code">SUPPLY · DEPS</span><span class="dm-label">Lockfile &amp; advisory triage</span></span>
+        <span class="dm-pin" aria-hidden="true">04</span>
+      </button>
+    </div>
+
+    <div class="dm-pcb">
+      <svg class="dm-svg" viewBox="0 0 640 380" role="group" aria-labelledby="dm-svg-title" focusable="false">
+        <title id="dm-svg-title">Circuit board: four input buses wired into the S1B-CORE chip and out to four defensive stages</title>
+        <defs>
+          <pattern id="dm-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+            <circle cx="1" cy="1" r="0.9" class="dm-grid-dot"/>
+          </pattern>
+        </defs>
+        <polygon class="dm-board-bg" points="18,2 622,2 638,18 638,362 622,378 18,378 2,362 2,18"/>
+        <polygon class="dm-board-grid" points="18,2 622,2 638,18 638,362 622,378 18,378 2,362 2,18" fill="url(#dm-grid)"/>
+        <polygon class="dm-board-edge" points="24,9 616,9 631,24 631,356 616,371 24,371 9,356 9,24"/>
+
+        {%- comment -%}Mounting holes{%- endcomment -%}
+        <g class="dm-mount" aria-hidden="true">
+          <circle cx="26" cy="26" r="7"/><circle cx="26" cy="26" r="3"/>
+          <circle cx="614" cy="26" r="7"/><circle cx="614" cy="26" r="3"/>
+          <circle cx="26" cy="354" r="7"/><circle cx="26" cy="354" r="3"/>
+          <circle cx="614" cy="354" r="7"/><circle cx="614" cy="354" r="3"/>
+        </g>
+
+        {%- comment -%}Decorative copper that is not part of any route{%- endcomment -%}
+        <g class="dm-deco" aria-hidden="true">
+          <path d="M60 30 H150 L166 46 H236"/>
+          <path d="M404 46 H474 L490 30 H580"/>
+          <path d="M60 350 H150 L166 334 H236"/>
+          <path d="M404 334 H474 L490 350 H580"/>
+          <circle cx="236" cy="46" r="3.2"/><circle cx="404" cy="46" r="3.2"/>
+          <circle cx="236" cy="334" r="3.2"/><circle cx="404" cy="334" r="3.2"/>
+          <path d="M296 72 V92 M308 72 V92 M332 72 V92 M344 72 V92"/>
+          <path d="M296 288 V308 M308 288 V308 M332 288 V308 M344 288 V308"/>
+        </g>
+
+        {%- comment -%}Input traces: bus pad -> 45-degree miter -> core pin{%- endcomment -%}
+        <g class="dm-traces dm-traces--in" aria-hidden="true">
+          <path class="dm-trace" data-dm-trace="0" pathLength="100" d="M30 62 H150 L206 118 H236"/>
+          <path class="dm-trace" data-dm-trace="1" pathLength="100" d="M30 148 H190 L206 164 H236"/>
+          <path class="dm-trace" data-dm-trace="2" pathLength="100" d="M30 232 H190 L206 216 H236"/>
+          <path class="dm-trace" data-dm-trace="3" pathLength="100" d="M30 318 H150 L206 262 H236"/>
+          <path class="dm-flow" data-dm-flow="0" pathLength="100" d="M30 62 H150 L206 118 H236"/>
+          <path class="dm-flow" data-dm-flow="1" pathLength="100" d="M30 148 H190 L206 164 H236"/>
+          <path class="dm-flow" data-dm-flow="2" pathLength="100" d="M30 232 H190 L206 216 H236"/>
+          <path class="dm-flow" data-dm-flow="3" pathLength="100" d="M30 318 H150 L206 262 H236"/>
+        </g>
+
+        {%- comment -%}Output traces: core pin -> 45-degree miter -> stage pad{%- endcomment -%}
+        <g class="dm-traces dm-traces--out" aria-hidden="true">
+          <path class="dm-trace" data-dm-trace="0" pathLength="100" d="M404 118 H434 L490 62 H610"/>
+          <path class="dm-trace" data-dm-trace="1" pathLength="100" d="M404 164 H434 L450 148 H610"/>
+          <path class="dm-trace" data-dm-trace="2" pathLength="100" d="M404 216 H434 L450 232 H610"/>
+          <path class="dm-trace" data-dm-trace="3" pathLength="100" d="M404 262 H434 L490 318 H610"/>
+          <path class="dm-flow" data-dm-flow="0" pathLength="100" d="M404 118 H434 L490 62 H610"/>
+          <path class="dm-flow" data-dm-flow="1" pathLength="100" d="M404 164 H434 L450 148 H610"/>
+          <path class="dm-flow" data-dm-flow="2" pathLength="100" d="M404 216 H434 L450 232 H610"/>
+          <path class="dm-flow" data-dm-flow="3" pathLength="100" d="M404 262 H434 L490 318 H610"/>
+        </g>
+
+        {%- comment -%}Vias at the miter bends{%- endcomment -%}
+        <g class="dm-vias" aria-hidden="true">
+          <circle class="dm-via" data-dm-via="0" cx="150" cy="62" r="3.4"/><circle class="dm-via" data-dm-via="0" cx="206" cy="118" r="3.4"/>
+          <circle class="dm-via" data-dm-via="1" cx="190" cy="148" r="3.4"/><circle class="dm-via" data-dm-via="1" cx="206" cy="164" r="3.4"/>
+          <circle class="dm-via" data-dm-via="2" cx="190" cy="232" r="3.4"/><circle class="dm-via" data-dm-via="2" cx="206" cy="216" r="3.4"/>
+          <circle class="dm-via" data-dm-via="3" cx="150" cy="318" r="3.4"/><circle class="dm-via" data-dm-via="3" cx="206" cy="262" r="3.4"/>
+          <circle class="dm-via" data-dm-via="0" cx="434" cy="118" r="3.4"/><circle class="dm-via" data-dm-via="0" cx="490" cy="62" r="3.4"/>
+          <circle class="dm-via" data-dm-via="1" cx="434" cy="164" r="3.4"/><circle class="dm-via" data-dm-via="1" cx="450" cy="148" r="3.4"/>
+          <circle class="dm-via" data-dm-via="2" cx="434" cy="216" r="3.4"/><circle class="dm-via" data-dm-via="2" cx="450" cy="232" r="3.4"/>
+          <circle class="dm-via" data-dm-via="3" cx="434" cy="262" r="3.4"/><circle class="dm-via" data-dm-via="3" cx="490" cy="318" r="3.4"/>
+        </g>
+
+        {%- comment -%}Solder pads where the side columns plug into the board{%- endcomment -%}
+        <g class="dm-pads" aria-hidden="true">
+          <g class="dm-pad" data-dm-pad-in="0"><rect x="16" y="55" width="24" height="14" rx="2"/><circle cx="28" cy="62" r="3"/></g>
+          <g class="dm-pad" data-dm-pad-in="1"><rect x="16" y="141" width="24" height="14" rx="2"/><circle cx="28" cy="148" r="3"/></g>
+          <g class="dm-pad" data-dm-pad-in="2"><rect x="16" y="225" width="24" height="14" rx="2"/><circle cx="28" cy="232" r="3"/></g>
+          <g class="dm-pad" data-dm-pad-in="3"><rect x="16" y="311" width="24" height="14" rx="2"/><circle cx="28" cy="318" r="3"/></g>
+          <g class="dm-pad" data-dm-pad-out="0"><rect x="600" y="55" width="24" height="14" rx="2"/><circle cx="612" cy="62" r="3"/></g>
+          <g class="dm-pad" data-dm-pad-out="1"><rect x="600" y="141" width="24" height="14" rx="2"/><circle cx="612" cy="148" r="3"/></g>
+          <g class="dm-pad" data-dm-pad-out="2"><rect x="600" y="225" width="24" height="14" rx="2"/><circle cx="612" cy="232" r="3"/></g>
+          <g class="dm-pad" data-dm-pad-out="3"><rect x="600" y="311" width="24" height="14" rx="2"/><circle cx="612" cy="318" r="3"/></g>
+        </g>
+
+        {%- comment -%}Central S1B-CORE IC. The whole group is a button that cycles pipelines.{%- endcomment -%}
+        <g class="dm-core" data-dm-core role="button" tabindex="0" aria-label="S1B-CORE: cycle to the next defensive pipeline">
+          <g class="dm-core-pins" aria-hidden="true">
+            <rect class="dm-pinleg" data-dm-pin-in="0" x="236" y="113" width="16" height="10"/>
+            <rect class="dm-pinleg" data-dm-pin-in="1" x="236" y="159" width="16" height="10"/>
+            <rect class="dm-pinleg" data-dm-pin-in="2" x="236" y="211" width="16" height="10"/>
+            <rect class="dm-pinleg" data-dm-pin-in="3" x="236" y="257" width="16" height="10"/>
+            <rect class="dm-pinleg" data-dm-pin-out="0" x="388" y="113" width="16" height="10"/>
+            <rect class="dm-pinleg" data-dm-pin-out="1" x="388" y="159" width="16" height="10"/>
+            <rect class="dm-pinleg" data-dm-pin-out="2" x="388" y="211" width="16" height="10"/>
+            <rect class="dm-pinleg" data-dm-pin-out="3" x="388" y="257" width="16" height="10"/>
+            <rect class="dm-pinleg dm-pinleg--idle" x="272" y="84" width="10" height="16"/>
+            <rect class="dm-pinleg dm-pinleg--idle" x="296" y="84" width="10" height="16"/>
+            <rect class="dm-pinleg dm-pinleg--idle" x="334" y="84" width="10" height="16"/>
+            <rect class="dm-pinleg dm-pinleg--idle" x="358" y="84" width="10" height="16"/>
+            <rect class="dm-pinleg dm-pinleg--idle" x="272" y="280" width="10" height="16"/>
+            <rect class="dm-pinleg dm-pinleg--idle" x="296" y="280" width="10" height="16"/>
+            <rect class="dm-pinleg dm-pinleg--idle" x="334" y="280" width="10" height="16"/>
+            <rect class="dm-pinleg dm-pinleg--idle" x="358" y="280" width="10" height="16"/>
+          </g>
+          <polygon class="dm-core-body" points="266,100 374,100 388,114 388,266 374,280 266,280 252,266 252,114"/>
+          <polygon class="dm-core-inner" points="270,108 370,108 380,118 380,262 370,272 270,272 260,262 260,118"/>
+          <circle class="dm-core-mark" cx="266" cy="190" r="5" aria-hidden="true"/>
+          <g class="dm-core-leds" aria-hidden="true">
+            <circle class="dm-core-led" data-dm-core-led="0" cx="330" cy="124" r="3.2"/>
+            <circle class="dm-core-led" data-dm-core-led="1" cx="342" cy="124" r="3.2"/>
+            <circle class="dm-core-led" data-dm-core-led="2" cx="354" cy="124" r="3.2"/>
+            <circle class="dm-core-led" data-dm-core-led="3" cx="366" cy="124" r="3.2"/>
+          </g>
+          <text class="dm-core-name" x="320" y="184" text-anchor="middle">S1B-CORE</text>
+          <text class="dm-core-sub" x="320" y="202" text-anchor="middle">DEFENSIVE PIPELINE</text>
+          <g class="dm-core-badge" aria-hidden="true">
+            <polygon points="282,222 354,222 360,228 360,244 354,250 282,250 276,244 276,228"/>
+            <text x="318" y="240" text-anchor="middle" data-dm-core-mode>MODE 01 · INSPECT</text>
+          </g>
+        </g>
+
+        {%- comment -%}Silkscreen labels on wide boards only; the side columns carry them otherwise{%- endcomment -%}
+        <g class="dm-silk" aria-hidden="true">
+          <text x="48" y="52">NET</text>
+          <text x="48" y="138">HOST</text>
+          <text x="48" y="222">APP</text>
+          <text x="48" y="308">SUPPLY</text>
+          <text x="592" y="52" text-anchor="end">INSPECT</text>
+          <text x="592" y="138" text-anchor="end">HARDEN</text>
+          <text x="592" y="222" text-anchor="end">VERIFY</text>
+          <text x="592" y="308" text-anchor="end">DETECT</text>
+        </g>
+      </svg>
+    </div>
+
+    <div class="dm-col dm-col--out" role="group" aria-labelledby="dm-out-label">
+      <p class="dm-col-label" id="dm-out-label"><span aria-hidden="true">J2</span><span>Output defensive stages</span></p>
+      <button type="button" class="dm-node dm-node--out" data-dm-stage="0" aria-pressed="true">
+        <span class="dm-pin" aria-hidden="true">01</span>
+        <span class="dm-node-text"><span class="dm-code">INSPECT</span><span class="dm-label">Deep visibility without blind spots</span></span>
+        <span class="dm-led" aria-hidden="true"></span>
+      </button>
+      <button type="button" class="dm-node dm-node--out" data-dm-stage="1" aria-pressed="false">
+        <span class="dm-pin" aria-hidden="true">02</span>
+        <span class="dm-node-text"><span class="dm-code">HARDEN</span><span class="dm-label">Minimal surface &amp; clean defaults</span></span>
+        <span class="dm-led" aria-hidden="true"></span>
+      </button>
+      <button type="button" class="dm-node dm-node--out" data-dm-stage="2" aria-pressed="false">
+        <span class="dm-pin" aria-hidden="true">03</span>
+        <span class="dm-node-text"><span class="dm-code">VERIFY</span><span class="dm-label">Reproducible proofs &amp; checks</span></span>
+        <span class="dm-led" aria-hidden="true"></span>
+      </button>
+      <button type="button" class="dm-node dm-node--out" data-dm-stage="3" aria-pressed="false">
+        <span class="dm-pin" aria-hidden="true">04</span>
+        <span class="dm-node-text"><span class="dm-code">DETECT</span><span class="dm-label">High-signal alerts, zero noise</span></span>
+        <span class="dm-led" aria-hidden="true"></span>
+      </button>
+    </div>
+  </div>
+
+  <div class="dm-telemetry" aria-live="polite" aria-atomic="true">
+    <p class="dm-route">
+      <span class="dm-route-k">ROUTE</span>
+      <span data-dm-route-bus>NET · HTTP/TLS</span>
+      <span class="dm-arrow" aria-hidden="true">→</span><span class="sr-only">to</span>
+      <span class="dm-route-core">S1B-CORE</span>
+      <span class="dm-arrow" aria-hidden="true">→</span><span class="sr-only">to</span>
+      <span data-dm-route-stage>INSPECT</span>
+    </p>
+    <p class="dm-desc" data-dm-desc>Proxy and traffic inspection: watch every HTTP/TLS exchange, replay it, and see exactly what crosses the wire.</p>
+    <ul class="dm-tags" data-dm-tags aria-label="Stack and controls">
+      <li>Rust</li><li>HTTP/TLS proxy</li><li>WebSocket inspection</li><li>Request replay</li>
+    </ul>
+    <a class="dm-cta" data-dm-cta href="/projects/int3rceptor/">Open Int3rceptor <span aria-hidden="true">→</span></a>
+  </div>
+
+  <template data-dm-routes>
+    <div data-route="0" data-bus="NET · HTTP/TLS" data-stage="INSPECT" data-href="/projects/int3rceptor/" data-cta="Open Int3rceptor" data-tags="Rust|HTTP/TLS proxy|WebSocket inspection|Request replay">Proxy and traffic inspection: watch every HTTP/TLS exchange, replay it, and see exactly what crosses the wire.</div>
+    <div data-route="1" data-bus="HOST · LINUX" data-stage="HARDEN" data-href="/projects/linuxjanitor/" data-cta="Open Linux Janitor" data-tags="Bash|Dry-run by default|Safe / Standard / Aggressive|Multi-distro">System hygiene and hardening: clear caches, orphans, and leftovers with dry-run previews and explicit confirmation before anything is removed.</div>
+    <div data-route="2" data-bus="APP · BOUNDARY" data-stage="VERIFY" data-href="/projects/laravel-secure-baseline/" data-cta="Open Laravel Secure Baseline" data-tags="PHP|Laravel|Config audit|CI/CD ready">Application boundary checks: audit debug flags, CORS, sessions, headers, and exposed routes, then prove the baseline holds before production.</div>
+    <div data-route="3" data-bus="SUPPLY · DEPS" data-stage="DETECT" data-href="/projects/liveysupplychain/" data-cta="Open Livey Supply Chain" data-tags="Python|Composer|Offline-first|YAML policies|LiveyScore">Lockfile and advisory triage: score dependencies offline and flag typosquatting, malicious install scripts, and binary payloads.</div>
+  </template>
+  <noscript><p class="dm-noscript">The board shows the NET · HTTP/TLS → INSPECT route. Enable JavaScript to trace the other pipelines.</p></noscript>
+</section>
