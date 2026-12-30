@@ -33,6 +33,7 @@ permalink: /about/
 
      <!-- Offensive tooling -->
      <div class="card">
+      {% include chamfer-frame.html %}
         <h3 style="color: var(--red-team);">Offensive tooling</h3>
         <ul class="proof-list">
           <li>
@@ -50,6 +51,7 @@ permalink: /about/
 
      <!-- Detection and defense -->
      <div class="card">
+      {% include chamfer-frame.html %}
         <h3 style="color: var(--accent);">Detection &amp; defense</h3>
         <ul class="proof-list">
           <li>
@@ -72,6 +74,7 @@ permalink: /about/
 
      <!-- Community tools -->
      <div class="card">
+      {% include chamfer-frame.html %}
         <h3 style="color: var(--accent-2);">Community tools</h3>
         <ul class="proof-list">
           {%- assign community = site.projects | where: "community", true | sort: "stars" | reverse %}
@@ -92,14 +95,17 @@ permalink: /about/
   <h2 class="reveal" style="margin-top: 60px; margin-bottom: 24px;">Core Directives</h2>
   <div class="grid reveal">
      <div class="card" style="border-color: rgba(255, 0, 85, 0.3);">
+      {% include chamfer-frame.html %}
         <h3>Open Systems</h3>
         <p>Closed systems are a cage. I build tools that break locks and empower users to own their hardware.</p>
      </div>
      <div class="card" style="border-color: rgba(0, 242, 195, 0.3);">
+      {% include chamfer-frame.html %}
         <h3>Automation as Amplification</h3>
         <p>Automation shouldn't replace thought; it should remove friction so thought can travel faster.</p>
      </div>
      <div class="card" style="border-color: rgba(217, 70, 239, 0.3);">
+      {% include chamfer-frame.html %}
         <h3>Security as Craft</h3>
         <p>Security isn't a checkbox. It's a mindset of constant curiosity and rigorous testing.</p>
      </div>

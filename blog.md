@@ -17,6 +17,7 @@ permalink: /blog/
   <div class="grid">
     {% for post in site.posts %}
       <div class="card reveal">
+    {% include chamfer-frame.html %}
         <div style="margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center;">
           <span class="pill" style="border-color: var(--accent-2); color: var(--accent-2);">LOG: {{ post.date | date: "%Y.%m.%d" }}</span>
           {% if post.categories %}

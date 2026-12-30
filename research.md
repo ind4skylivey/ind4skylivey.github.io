@@ -15,6 +15,7 @@ permalink: /research/
   {% assign sorted = site.research | sort: 'date' | reverse %}
   {% for r in sorted %}
   <div class="card reveal">
+    {% include chamfer-frame.html %}
     <div style="margin-bottom: 12px;">
       <span class="pill" style="border-color: var(--accent-2); color: var(--accent-2);">LOG: {{ r.date | date: "%Y.%m.%d" }}</span>
     </div>

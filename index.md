@@ -19,10 +19,34 @@ home_research: laravel-supply-chain-defense
       <a class="home-btn home-btn--ghost" href="/research/">Read research</a>
     </div>
   </div>
-  <picture class="home-art">
-    <source srcset="/assets/media/hero-portrait.webp" type="image/webp">
-    <img src="/assets/media/hero-portrait.jpg" width="720" height="900" fetchpriority="high" decoding="async" alt="Illustrated portrait of Livey in a hoodie and headphones, holding a glowing padlock, with a magnifying glass over a bug and circuit lines around her">
-  </picture>
+  <div class="home-art home-portrait" data-portrait>
+    <picture class="portrait-picture">
+      <source srcset="/assets/media/hero-portrait.webp" type="image/webp">
+      <img src="/assets/media/hero-portrait.jpg" width="720" height="900" fetchpriority="high" decoding="async" alt="Illustrated portrait of Livey in a hoodie and headphones, holding a glowing padlock, with a magnifying glass over a bug and circuit lines around her">
+    </picture>
+    <div class="portrait-fx" aria-hidden="true">
+      <span class="portrait-sheen"></span>
+      <span class="portrait-lock-glow"></span>
+      <span class="portrait-ring portrait-ring--one"></span>
+      <span class="portrait-ring portrait-ring--two"></span>
+      <span class="portrait-scan"></span>
+    </div>
+    <button type="button" class="portrait-hotspot portrait-hotspot--lock" data-hotspot="lock" aria-label="Lockdown mode: Defensive Labs" aria-controls="portrait-toast">
+      <span class="portrait-badge" aria-hidden="true">LOCK</span>
+    </button>
+    <button type="button" class="portrait-hotspot portrait-hotspot--bug" data-hotspot="bug" aria-label="Trace bug: Wiretap burst and terminal trace" aria-controls="portrait-toast">
+      <span class="portrait-badge" aria-hidden="true">TRACE</span>
+    </button>
+    <div class="portrait-toast-live">
+      <div class="portrait-toast" id="portrait-toast" data-portrait-toast aria-live="polite" aria-atomic="true" hidden>
+        <div class="portrait-toast-head">
+          <span class="portrait-toast-text" data-portrait-message></span>
+          <button type="button" class="portrait-toast-close" data-portrait-close aria-label="Dismiss message">&times;</button>
+        </div>
+        <button type="button" class="portrait-toast-action" data-portrait-action></button>
+      </div>
+    </div>
+  </div>
 </section>
 
 <ul class="home-stats" aria-label="At a glance">
@@ -44,7 +68,11 @@ home_research: laravel-supply-chain-defense
   </li>
 </ul>
 
+{% include ships-marquee.html %}
+
 {% include wiretap.html %}
+
+{% include intent-explorer.html %}
 
 <section class="home-section" aria-labelledby="home-cases">
   <div class="section-rule">

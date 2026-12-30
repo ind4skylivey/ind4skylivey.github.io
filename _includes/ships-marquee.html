@@ -1,0 +1,28 @@
+{%- comment -%}
+  Latest Ships: horizontal strip of recent projects, research and writing.
+  Items come from the projects and research collections and from posts.
+{%- endcomment -%}
+{%- assign ship_cases = site.projects | where_exp: "p", "p.case_id" | sort: "rank" -%}
+{%- assign ship_janitor = site.projects | where: "slug", "linuxjanitor" -%}
+{%- assign ship_research = site.research | sort: "date" | reverse -%}
+<section class="ships" aria-label="Latest ships">
+  <span class="ships-label" aria-hidden="true">Latest ships</span>
+  <div class="ships-viewport">
+    {%- for pass in (1..2) %}
+    <ul class="ships-track"{% if pass == 2 %} aria-hidden="true"{% endif %}>
+      {%- for p in ship_cases %}
+      <li class="ships-item"><a class="ships-link" href="{{ p.url }}"{% if pass == 2 %} tabindex="-1"{% endif %}><span class="ships-tag" data-kind="project">{{ p.case_id }}</span><span>{{ p.title }}</span></a></li>
+      {%- endfor %}
+      {%- for p in ship_janitor %}
+      <li class="ships-item"><a class="ships-link" href="{{ p.url }}"{% if pass == 2 %} tabindex="-1"{% endif %}><span class="ships-tag" data-kind="project">tool</span><span>{{ p.title }}</span></a></li>
+      {%- endfor %}
+      {%- for post in site.posts limit: 3 %}
+      <li class="ships-item"><a class="ships-link" href="{{ post.url }}"{% if pass == 2 %} tabindex="-1"{% endif %}><span class="ships-tag" data-kind="writing">writing</span><span>{{ post.title }}</span></a></li>
+      {%- endfor %}
+      {%- for r in ship_research limit: 4 %}
+      <li class="ships-item"><a class="ships-link" href="{{ r.url }}"{% if pass == 2 %} tabindex="-1"{% endif %}><span class="ships-tag" data-kind="research">research</span><span>{{ r.title }}</span></a></li>
+      {%- endfor %}
+    </ul>
+    {%- endfor %}
+  </div>
+</section>
